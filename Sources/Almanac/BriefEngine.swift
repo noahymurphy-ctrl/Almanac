@@ -14,6 +14,7 @@ final class BriefEngine {
     var sendStatus: String?      // "Sent 6:00 am" / error text, for the panel footer
 
     private var timer: Timer?
+    private var lastSendAttempt = Date.distantPast
 
     func start() async {
         // A 5:45am paper only arrives if the app outlives reboots; register
@@ -47,8 +48,34 @@ final class BriefEngine {
         let due = minuteOfDay >= AlmanacSettings.deliveryMinute
         let todayKey = AlmanacSettings.dateKey()
         if brief?.dateKey != todayKey { brief = BriefStore.load(dateKey: todayKey) }
-        guard due, brief == nil else { return }
-        await generate(sendEmail: true)
+        guard due else { return }
+        if brief == nil {
+            await generate(sendEmail: true)
+        } else if brief?.emailSent == false, !AlmanacSettings.recipient.isEmpty,
+                  Date().timeIntervalSince(lastSendAttempt) > 1800 {
+            // First attempt failed (permission pending, Mail hiccup, no
+            // network at 5:45) — keep trying every half hour until it lands.
+            await sendCurrentBrief()
+        }
+    }
+
+    /// Sends today's brief and records the outcome.
+    private func sendCurrentBrief() async {
+        guard var b = brief else { return }
+        lastSendAttempt = Date()
+        let error = await MailBridge.send(
+            to: AlmanacSettings.recipient,
+            subject: Composer.subject(for: b),
+            html: EmailRenderer.render(b),
+            text: EmailRenderer.renderText(b))
+        if error == nil {
+            b.emailSent = true
+            sendStatus = "Sent \(Date().formatted(date: .omitted, time: .shortened).lowercased())"
+            brief = b
+            BriefStore.save(b)
+        } else {
+            sendStatus = error
+        }
     }
 
     /// Full pipeline. `sendEmail: false` refreshes the panel without re-mailing.
@@ -92,25 +119,17 @@ final class BriefEngine {
             placeLabel: AlmanacSettings.placeLabel,
             emailSent: brief?.emailSent ?? false)
 
-        if sendEmail && !newBrief.emailSent && AlmanacSettings.recipient.isEmpty {
-            sendStatus = "add your email in settings to get the morning edition"
-        }
-        if sendEmail && !newBrief.emailSent && !AlmanacSettings.recipient.isEmpty {
-            let error = await MailBridge.send(
-                to: AlmanacSettings.recipient,
-                subject: Composer.subject(for: newBrief),
-                html: EmailRenderer.render(newBrief),
-                text: EmailRenderer.renderText(newBrief))
-            if error == nil {
-                newBrief.emailSent = true
-                sendStatus = "Sent \(Date().formatted(date: .omitted, time: .shortened).lowercased())"
-            } else {
-                sendStatus = error
-            }
-        }
-
+        // Persist first — a slow or blocked send must never cost the edition.
         brief = newBrief
         BriefStore.save(newBrief)
+
+        if sendEmail && !newBrief.emailSent {
+            if AlmanacSettings.recipient.isEmpty {
+                sendStatus = "add your email in settings to get the morning edition"
+            } else {
+                await sendCurrentBrief()
+            }
+        }
     }
 
     /// Sends a test edition right now, regardless of the once-a-day flag.
