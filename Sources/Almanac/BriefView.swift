@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// The panel edition: same almanac page as the email, rendered native,
-/// with a sunrise that actually rises when you open it.
+/// The panel edition, after stoic: near-black calm, warm serif, lowercase
+/// voice, one quiet card per section, everything arriving in a slow breath.
 struct BriefView: View {
     @Bindable var engine: BriefEngine
     @State private var showSettings = false
@@ -10,362 +10,364 @@ struct BriefView: View {
     var body: some View {
         VStack(spacing: 0) {
             ScrollView(showsIndicators: false) {
-                VStack(alignment: .leading, spacing: 0) {
-                    masthead
+                VStack(alignment: .leading, spacing: 12) {
+                    header
                     if let brief = engine.brief {
-                        if let alert = brief.alertHeadline { alertBand(alert) }
-                        leadBlock(brief)
-                        if let w = brief.weather { weatherBlock(w) }
-                        dayBlock(brief)
-                        if !brief.tasks.isEmpty { tasksBlock(brief.tasks) }
-                        if let m = brief.miles { milesBlock(m) }
-                        inboxBlock(brief)
-                        studyBlock(brief.pick)
+                        if let alert = brief.alertHeadline {
+                            card(delay: 0.05) { alertBlock(alert) }
+                        }
+                        card(delay: 0.10) { leadBlock(brief) }
+                        if let w = brief.weather { card(delay: 0.16) { weatherBlock(w, brief: brief) } }
+                        card(delay: 0.22) { dayBlock(brief) }
+                        if !brief.tasks.isEmpty { card(delay: 0.28) { tasksBlock(brief.tasks) } }
+                        if let m = brief.miles { card(delay: 0.34) { milesBlock(m) } }
+                        card(delay: 0.40) { inboxBlock(brief) }
+                        card(delay: 0.46) { studyBlock(brief.pick) }
                     } else {
                         emptyState
                     }
                 }
-                .padding(26)
+                .padding(20)
+                .padding(.top, 6)
             }
             footer
         }
-        .frame(width: 384, height: 620)
-        .background(Tidewater.paper)
+        .frame(width: 384, height: 640)
+        .background(Midnight.void)
+        .preferredColorScheme(.dark)   // native controls always legible
         .sheet(isPresented: $showSettings) { SettingsView(engine: engine) }
         .onAppear {
             appeared = false
-            withAnimation(.easeOut(duration: 1.4).delay(0.15)) { appeared = true }
+            withAnimation(.easeOut(duration: 0.9).delay(0.05)) { appeared = true }
         }
     }
 
-    // MARK: Masthead with rising sun
+    // MARK: Header — the greeting
 
-    private var masthead: some View {
-        VStack(spacing: 3) {
-            SunriseMark(risen: appeared)
-                .frame(width: 44, height: 26)
-                .padding(.bottom, 6)
-            Text("ALMANAC")
-                .font(Tidewater.serif(24, .bold))
-                .kerning(9)
-                .foregroundStyle(Tidewater.ink)
-                .padding(.leading, 9)   // optically recenter the kerned caps
-            Text(Date().formatted(.dateTime.weekday(.wide).month(.wide).day()).uppercased())
-                .font(Tidewater.label(10))
-                .kerning(1.8)
-                .foregroundStyle(Tidewater.inkSoft)
-            HStack(spacing: 6) {
-                if let sr = engine.brief?.sunrise { Text("☼ \(sr.lowercased())") }
-                if let ss = engine.brief?.sunset { Text("· \(ss.lowercased())") }
-                if let moon = engine.brief?.moonName { Text("· \(moon)") }
-            }
-            .font(Tidewater.serif(11).italic())
-            .foregroundStyle(Tidewater.haze)
-
-            DoubleRule().padding(.top, 12)
+    private var greeting: String {
+        let hour = Calendar.current.component(.hour, from: Date())
+        let name = NSFullUserName().components(separatedBy: " ").first?.lowercased() ?? "there"
+        switch hour {
+        case 4..<12: return "good morning, \(name)."
+        case 12..<17: return "good afternoon, \(name)."
+        default: return "good evening, \(name)."
         }
-        .frame(maxWidth: .infinity)
-        .padding(.bottom, 18)
+    }
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            MidnightSun(risen: appeared)
+                .frame(width: 30, height: 20)
+                .padding(.bottom, 8)
+            Text(greeting)
+                .font(.system(size: 27, weight: .light, design: .serif))
+                .foregroundStyle(Midnight.text)
+            HStack(spacing: 6) {
+                Text(Date().formatted(.dateTime.weekday(.wide).month(.wide).day()).lowercased())
+                if let n = engine.brief?.edition { Text("· no. \(n)") }
+            }
+            .font(.system(size: 12, design: .serif))
+            .foregroundStyle(Midnight.faint)
+            if let sr = engine.brief?.sunrise, let ss = engine.brief?.sunset {
+                Text("first light \(sr.lowercased()) · last \(ss.lowercased()) · \(engine.brief?.moonName.lowercased() ?? "")")
+                    .font(.system(size: 11, design: .serif).italic())
+                    .foregroundStyle(Midnight.faint)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 4)
+        .padding(.bottom, 6)
+        .opacity(appeared ? 1 : 0)
+    }
+
+    // MARK: Card scaffold
+
+    private func card(delay: Double, @ViewBuilder content: () -> some View) -> some View {
+        content()
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(18)
+            .background(Midnight.card)
+            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .strokeBorder(Midnight.cardEdge, lineWidth: 1)
+            )
+            .opacity(appeared ? 1 : 0)
+            .offset(y: appeared ? 0 : 14)
+            .animation(.easeOut(duration: 0.7).delay(delay), value: appeared)
+    }
+
+    private func whisper(_ text: String) -> some View {
+        Text(text)
+            .font(.system(size: 11, design: .serif))
+            .foregroundStyle(Midnight.faint)
+            .padding(.bottom, 8)
     }
 
     // MARK: Sections
 
-    private func sectionHeader(_ text: String) -> some View {
-        SectionLabel(text: text).padding(.bottom, 8)
-    }
-
-    private func alertBand(_ alert: String) -> some View {
-        Text("⚠ \(alert.uppercased())")
-            .font(Tidewater.label(10))
-            .kerning(1.2)
-            .foregroundStyle(Tidewater.paper)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 8)
-            .background(Tidewater.clay)
-            .padding(.bottom, 16)
+    private func alertBlock(_ alert: String) -> some View {
+        HStack(spacing: 10) {
+            Circle().fill(Midnight.clay).frame(width: 6, height: 6)
+            Text(alert.lowercased())
+                .font(.system(size: 14, design: .serif))
+                .foregroundStyle(Midnight.clay)
+        }
     }
 
     private func leadBlock(_ brief: Brief) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            sectionHeader("The Morning Line")
+            whisper("this morning")
             Text(brief.lead)
-                .font(Tidewater.serif(14))
-                .lineSpacing(5)
-                .foregroundStyle(Tidewater.ink)
-            SectionDivider()
+                .font(.system(size: 15, weight: .light, design: .serif))
+                .lineSpacing(6)
+                .foregroundStyle(Midnight.text)
         }
     }
 
-    private func weatherBlock(_ w: WeatherBlock) -> some View {
+    private func weatherBlock(_ w: WeatherBlock, brief: Brief) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            sectionHeader("The Weather")
-            HStack(alignment: .top, spacing: 14) {
+            whisper("the weather")
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
                 Text("\(w.now)°")
-                    .font(Tidewater.figures(38, .medium))
-                    .foregroundStyle(Tidewater.ink)
+                    .font(.system(size: 40, weight: .ultraLight, design: .serif))
+                    .foregroundStyle(Midnight.text)
                 VStack(alignment: .leading, spacing: 2) {
-                    HStack(spacing: 6) {
-                        Image(systemName: w.symbol).font(.system(size: 13))
-                        Text(w.summary).font(Tidewater.serif(14))
-                    }
-                    .foregroundStyle(Tidewater.ink)
-                    Text("High \(w.high)°  /  Low \(w.low)°")
-                        .font(Tidewater.figures(12, .regular))
-                        .foregroundStyle(Tidewater.inkSoft)
+                    Text(w.summary.lowercased())
+                        .font(.system(size: 14, design: .serif))
+                        .foregroundStyle(Midnight.dim)
+                    Text("high \(w.high)° · low \(w.low)°")
+                        .font(.system(size: 12, design: .serif).monospacedDigit())
+                        .foregroundStyle(Midnight.faint)
                 }
-                .padding(.top, 5)
-                Spacer()
             }
             if let rain = w.rainWindow {
-                Text(rain)
-                    .font(Tidewater.serif(12).italic())
-                    .foregroundStyle(Tidewater.inkSoft)
-                    .padding(.top, 4)
+                Text(rain.lowercased())
+                    .font(.system(size: 12, design: .serif).italic())
+                    .foregroundStyle(Midnight.sand)
+                    .padding(.top, 6)
             }
-            SectionDivider()
         }
     }
 
     private func dayBlock(_ brief: Brief) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            sectionHeader("The Day")
+            whisper("the day")
             if brief.events.isEmpty {
-                Text("No appointments — the day is yours.")
-                    .font(Tidewater.serif(13).italic())
-                    .foregroundStyle(Tidewater.haze)
+                Text("no appointments — the day is yours.")
+                    .font(.system(size: 14, weight: .light, design: .serif).italic())
+                    .foregroundStyle(Midnight.dim)
             } else {
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: 10) {
                     ForEach(brief.events) { e in
-                        HStack(alignment: .firstTextBaseline, spacing: 10) {
+                        HStack(alignment: .firstTextBaseline, spacing: 12) {
                             Text(e.time.lowercased())
-                                .font(Tidewater.figures(11, .semibold))
-                                .foregroundStyle(Tidewater.brass)
-                                .frame(width: 62, alignment: .leading)
+                                .font(.system(size: 12, design: .serif).monospacedDigit())
+                                .foregroundStyle(Midnight.sand)
+                                .frame(width: 60, alignment: .leading)
                             VStack(alignment: .leading, spacing: 1) {
                                 Text(e.title)
-                                    .font(Tidewater.serif(13.5))
-                                    .foregroundStyle(Tidewater.ink)
+                                    .font(.system(size: 14, design: .serif))
+                                    .foregroundStyle(Midnight.text)
                                 if let loc = e.location {
-                                    Text(loc).font(Tidewater.serif(11)).foregroundStyle(Tidewater.haze)
+                                    Text(loc.lowercased())
+                                        .font(.system(size: 11, design: .serif))
+                                        .foregroundStyle(Midnight.faint)
                                 }
                             }
                         }
                     }
                 }
             }
-            SectionDivider()
         }
     }
 
     private func tasksBlock(_ tasks: [TaskLine]) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            sectionHeader("Tasks")
-            VStack(alignment: .leading, spacing: 7) {
+            whisper("tasks")
+            VStack(alignment: .leading, spacing: 9) {
                 ForEach(tasks) { t in
-                    HStack(alignment: .firstTextBaseline, spacing: 9) {
-                        Rectangle()
-                            .strokeBorder(t.overdue ? Tidewater.clay : Tidewater.haze, lineWidth: 1.4)
-                            .frame(width: 9, height: 9)
+                    HStack(alignment: .firstTextBaseline, spacing: 11) {
+                        Circle()
+                            .strokeBorder(t.overdue ? Midnight.clay : Midnight.faint, lineWidth: 1.2)
+                            .frame(width: 10, height: 10)
                         Text(t.title)
-                            .font(Tidewater.serif(13.5))
-                            .foregroundStyle(Tidewater.ink)
+                            .font(.system(size: 14, design: .serif))
+                            .foregroundStyle(Midnight.text)
+                        Spacer(minLength: 0)
                         if t.overdue {
-                            Text("OVERDUE")
-                                .font(Tidewater.label(8.5))
-                                .kerning(1)
-                                .foregroundStyle(Tidewater.clay)
+                            Text("overdue")
+                                .font(.system(size: 11, design: .serif).italic())
+                                .foregroundStyle(Midnight.clay)
                         } else if let due = t.dueLabel {
-                            Text(due).font(Tidewater.serif(11)).foregroundStyle(Tidewater.haze)
+                            Text(due.lowercased())
+                                .font(.system(size: 11, design: .serif))
+                                .foregroundStyle(Midnight.faint)
                         }
                     }
                 }
             }
-            SectionDivider()
         }
     }
 
     private func milesBlock(_ m: MilesBlock) -> some View {
         let fraction = max(0, min(1, m.weekMiles / max(m.goal, 0.1)))
         return VStack(alignment: .leading, spacing: 0) {
-            sectionHeader("The Week's Miles")
-            HStack(alignment: .firstTextBaseline, spacing: 5) {
+            whisper("the week's miles")
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text(m.weekMiles == m.weekMiles.rounded() ? "\(Int(m.weekMiles))" : String(format: "%.1f", m.weekMiles))
-                    .font(Tidewater.figures(20, .bold))
-                    .foregroundStyle(Tidewater.ink)
-                Text("of \(Int(m.goal)) miles")
-                    .font(Tidewater.serif(12))
-                    .foregroundStyle(Tidewater.inkSoft)
+                    .font(.system(size: 26, weight: .light, design: .serif).monospacedDigit())
+                    .foregroundStyle(Midnight.text)
+                Text("of \(Int(m.goal))")
+                    .font(.system(size: 13, design: .serif))
+                    .foregroundStyle(Midnight.dim)
             }
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
-                    Rectangle().fill(Color(hex: 0xE4DBC6))
-                    Rectangle().fill(Tidewater.tidepool)
+                    Capsule().fill(Midnight.cardEdge)
+                    Capsule().fill(Midnight.sage)
                         .frame(width: appeared ? geo.size.width * fraction : 0)
                 }
             }
-            .frame(height: 7)
-            .padding(.vertical, 7)
-            .animation(.easeOut(duration: 1.1).delay(0.3), value: appeared)
-            Text(m.note)
-                .font(Tidewater.serif(12).italic())
-                .foregroundStyle(Tidewater.inkSoft)
+            .frame(height: 3)
+            .padding(.vertical, 10)
+            .animation(.easeOut(duration: 1.2).delay(0.5), value: appeared)
+            Text(m.note.lowercased())
+                .font(.system(size: 12, design: .serif).italic())
+                .foregroundStyle(Midnight.dim)
             if let last = m.lastActivity {
-                Text("Last out: \(last)")
-                    .font(Tidewater.serif(11))
-                    .foregroundStyle(Tidewater.haze)
+                Text("last out: \(last.lowercased())")
+                    .font(.system(size: 11, design: .serif))
+                    .foregroundStyle(Midnight.faint)
                     .padding(.top, 2)
             }
-            SectionDivider()
         }
     }
 
     private func inboxBlock(_ brief: Brief) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            sectionHeader("The Inbox")
+            whisper("the inbox")
             if !brief.inboxConnected {
-                Text("Gmail isn't connected — add an app password in Settings and the morning brief will flag the messages that need you.")
-                    .font(Tidewater.serif(12).italic())
-                    .foregroundStyle(Tidewater.haze)
+                Text("connect gmail in settings and mornings will flag the mail that needs you.")
+                    .font(.system(size: 13, weight: .light, design: .serif).italic())
+                    .foregroundStyle(Midnight.dim)
             } else if brief.inbox.isEmpty {
-                Text("Nothing waiting on a reply. A clean slate.")
-                    .font(Tidewater.serif(13).italic())
-                    .foregroundStyle(Tidewater.haze)
+                Text("nothing waiting on a reply. a clean slate.")
+                    .font(.system(size: 14, weight: .light, design: .serif).italic())
+                    .foregroundStyle(Midnight.dim)
             } else {
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: 10) {
                     ForEach(brief.inbox) { m in
                         VStack(alignment: .leading, spacing: 1) {
-                            HStack(spacing: 6) {
-                                Text(m.fromName).font(Tidewater.serif(13, .bold))
-                                    .foregroundStyle(Tidewater.ink)
-                                Text(m.ageLabel).font(Tidewater.serif(11))
-                                    .foregroundStyle(Tidewater.haze)
+                            HStack(spacing: 8) {
+                                Text(m.fromName)
+                                    .font(.system(size: 13.5, design: .serif))
+                                    .foregroundStyle(Midnight.text)
+                                Text(m.ageLabel)
+                                    .font(.system(size: 11, design: .serif))
+                                    .foregroundStyle(Midnight.faint)
                             }
-                            Text(m.subject).font(Tidewater.serif(12.5))
-                                .foregroundStyle(Tidewater.inkSoft)
+                            Text(m.subject)
+                                .font(.system(size: 12.5, weight: .light, design: .serif))
+                                .foregroundStyle(Midnight.dim)
                                 .lineLimit(1)
                         }
                     }
                 }
             }
-            SectionDivider()
         }
     }
 
     private func studyBlock(_ pick: DesignPick) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            sectionHeader("Today's Study")
-            VStack(alignment: .leading, spacing: 4) {
-                Text(pick.category.uppercased())
-                    .font(Tidewater.label(9))
-                    .kerning(1.6)
-                    .foregroundStyle(Tidewater.brass)
-                Link(destination: URL(string: pick.url) ?? URL(string: "https://siteinspire.com")!) {
-                    Text(pick.title)
-                        .font(Tidewater.serif(15, .bold))
-                        .foregroundStyle(Tidewater.ink)
-                        .underline(color: Tidewater.brassPale)
-                }
-                Text(pick.blurb)
-                    .font(Tidewater.serif(12))
-                    .lineSpacing(3)
-                    .foregroundStyle(Tidewater.inkSoft)
+        VStack(alignment: .leading, spacing: 4) {
+            whisper("today's study — \(pick.category.lowercased())")
+            Link(destination: URL(string: pick.url) ?? URL(string: "https://siteinspire.com")!) {
+                Text(pick.title)
+                    .font(.system(size: 16, weight: .regular, design: .serif))
+                    .foregroundStyle(Midnight.sand)
+                    .underline(color: Midnight.sand.opacity(0.35))
             }
-            .padding(14)
-            .overlay(Rectangle().strokeBorder(Tidewater.brass, lineWidth: 1))
+            Text(pick.blurb)
+                .font(.system(size: 12.5, weight: .light, design: .serif))
+                .lineSpacing(4)
+                .foregroundStyle(Midnight.dim)
         }
     }
 
     private var emptyState: some View {
-        VStack(spacing: 10) {
-            Text(engine.generating ? "Setting this morning's edition…" : "No edition yet today.")
-                .font(Tidewater.serif(14).italic())
-                .foregroundStyle(Tidewater.haze)
+        VStack(spacing: 14) {
+            Text(engine.generating ? "setting this morning's edition…" : "no edition yet today.")
+                .font(.system(size: 14, weight: .light, design: .serif).italic())
+                .foregroundStyle(Midnight.dim)
             if !engine.generating {
-                Button("Set today's edition") {
+                Button("set today's edition") {
                     Task { await engine.generate(sendEmail: false) }
                 }
-                .buttonStyle(BrassButton())
+                .buttonStyle(SandButton())
             }
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 60)
+        .padding(.vertical, 70)
     }
 
     // MARK: Footer
 
     private var footer: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 12) {
             Button {
                 Task { await engine.generate(sendEmail: false) }
             } label: {
-                Image(systemName: "arrow.clockwise").font(.system(size: 11, weight: .medium))
+                Image(systemName: "arrow.clockwise").font(.system(size: 11, weight: .light))
             }
             .buttonStyle(.plain)
-            .foregroundStyle(Tidewater.inkSoft)
-            .help("Refresh the edition")
+            .foregroundStyle(Midnight.faint)
+            .help("refresh the edition")
 
-            if engine.generating {
-                Text("Gathering…").font(Tidewater.serif(11).italic()).foregroundStyle(Tidewater.haze)
-            } else if let status = engine.sendStatus {
-                Text(status).font(Tidewater.serif(11).italic()).foregroundStyle(Tidewater.haze)
-            }
+            Text(engine.generating ? "gathering…" : (engine.sendStatus?.lowercased() ?? ""))
+                .font(.system(size: 11, design: .serif).italic())
+                .foregroundStyle(Midnight.faint)
+                .lineLimit(1)
             Spacer()
             Button {
                 showSettings = true
             } label: {
-                Image(systemName: "gearshape").font(.system(size: 11, weight: .medium))
+                Image(systemName: "circle.grid.2x1").font(.system(size: 11, weight: .light))
             }
             .buttonStyle(.plain)
-            .foregroundStyle(Tidewater.inkSoft)
+            .foregroundStyle(Midnight.faint)
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 10)
-        .background(Tidewater.paperDeep)
-        .overlay(alignment: .top) { Rule() }
+        .padding(.horizontal, 18)
+        .padding(.vertical, 12)
+        .background(Midnight.void)
+        .overlay(alignment: .top) { Rectangle().fill(Midnight.cardEdge).frame(height: 1) }
     }
 }
 
 // MARK: - Ornaments
 
-/// The brass sun coming up over the tide line — Almanac's mark.
-struct SunriseMark: View {
+/// A thin line-art sun easing over its horizon — the only drawing in the app.
+struct MidnightSun: View {
     var risen: Bool
     var body: some View {
         ZStack(alignment: .bottom) {
             Circle()
-                .fill(LinearGradient(colors: [Tidewater.brassPale, Tidewater.brass],
-                                     startPoint: .top, endPoint: .bottom))
-                .frame(width: 18, height: 18)
-                .offset(y: risen ? -3 : 12)
-                .clipShape(Rectangle().offset(y: -1))
-            Rectangle().fill(Tidewater.ink).frame(height: 1.6)
+                .stroke(Midnight.sand, lineWidth: 1.2)
+                .frame(width: 14, height: 14)
+                .offset(y: risen ? -2 : 9)
+                .clipShape(Rectangle().offset(y: -0.6))
+            Rectangle().fill(Midnight.faint).frame(height: 1)
         }
-        .animation(.easeOut(duration: 1.4), value: risen)
+        .animation(.easeOut(duration: 1.3), value: risen)
     }
 }
 
-struct DoubleRule: View {
-    var body: some View {
-        VStack(spacing: 2) {
-            Rectangle().fill(Tidewater.ink).frame(height: 2)
-            Rectangle().fill(Tidewater.rule).frame(height: 1)
-        }
-    }
-}
-
-struct SectionDivider: View {
-    var body: some View {
-        Rule().padding(.vertical, 15)
-    }
-}
-
-struct BrassButton: ButtonStyle {
+struct SandButton: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(Tidewater.serif(12, .semibold))
-            .foregroundStyle(Tidewater.paper)
-            .padding(.horizontal, 14)
-            .padding(.vertical, 7)
-            .background(configuration.isPressed ? Tidewater.brass.opacity(0.8) : Tidewater.brass)
+            .font(.system(size: 12.5, design: .serif))
+            .foregroundStyle(configuration.isPressed ? Midnight.void.opacity(0.7) : Midnight.void)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
+            .background(Capsule().fill(Midnight.sand))
     }
 }

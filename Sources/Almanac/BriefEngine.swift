@@ -92,7 +92,10 @@ final class BriefEngine {
             placeLabel: AlmanacSettings.placeLabel,
             emailSent: brief?.emailSent ?? false)
 
-        if sendEmail && !newBrief.emailSent {
+        if sendEmail && !newBrief.emailSent && AlmanacSettings.recipient.isEmpty {
+            sendStatus = "add your email in settings to get the morning edition"
+        }
+        if sendEmail && !newBrief.emailSent && !AlmanacSettings.recipient.isEmpty {
             let error = await MailBridge.send(
                 to: AlmanacSettings.recipient,
                 subject: Composer.subject(for: newBrief),

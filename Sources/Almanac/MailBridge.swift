@@ -46,8 +46,53 @@ enum MailBridge {
         }
     }
 
-    /// Sends the brief. Returns nil on success, or a human error message.
+    /// Sends the brief. With a Gmail app password it goes out as the full
+    /// HTML edition over SMTP; with only an address on file it goes out as
+    /// the plaintext edition through Mail.app. Returns nil on success.
     static func send(to: String, subject: String, html: String, text: String) async -> String? {
+        guard credentials != nil else {
+            return await sendViaMailApp(to: to, subject: subject, body: text)
+        }
+        return await sendViaSMTP(to: to, subject: subject, html: html, text: text)
+    }
+
+    /// Zero-setup path: asks Mail.app to send the plaintext edition from
+    /// whatever account the Mac already has. First use shows one macOS
+    /// "Almanac wants to control Mail" prompt.
+    private static func sendViaMailApp(to: String, subject: String, body: String) async -> String? {
+        guard let script = Bundle.main.url(forResource: "mail_send", withExtension: "applescript") else {
+            return "Mail script missing from the app bundle"
+        }
+        return await withCheckedContinuation { cont in
+            DispatchQueue.global().async {
+                let proc = Process()
+                proc.executableURL = URL(fileURLWithPath: "/usr/bin/osascript")
+                proc.arguments = [script.path, to, subject, body]
+                let errPipe = Pipe()
+                proc.standardOutput = FileHandle.nullDevice
+                proc.standardError = errPipe
+                do {
+                    try proc.run()
+                    proc.waitUntilExit()
+                    if proc.terminationStatus == 0 {
+                        cont.resume(returning: nil)
+                    } else {
+                        let err = String(data: errPipe.fileHandleForReading.readDataToEndOfFile(),
+                                         encoding: .utf8) ?? ""
+                        if err.contains("-1743") {
+                            cont.resume(returning: "Mail needs a one-time OK — System Settings → Privacy → Automation")
+                        } else {
+                            cont.resume(returning: "Mail couldn't send — is an account set up in Mail?")
+                        }
+                    }
+                } catch {
+                    cont.resume(returning: "Couldn't reach Mail")
+                }
+            }
+        }
+    }
+
+    private static func sendViaSMTP(to: String, subject: String, html: String, text: String) async -> String? {
         guard let creds = credentials else { return "Gmail isn't connected yet" }
         let request: [String: Any] = ["mode": "send", "email": creds.email,
                                       "password": creds.password, "to": to,

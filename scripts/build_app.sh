@@ -10,6 +10,7 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp .build/release/Almanac "$APP/Contents/MacOS/Almanac"
 cp scripts/mail_bridge.py "$APP/Contents/Resources/mail_bridge.py"
+cp Resources/mail_send.applescript "$APP/Contents/Resources/mail_send.applescript"
 
 cat > "$APP/Contents/Info.plist" <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
@@ -31,6 +32,8 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
     <string>Almanac includes today's calendar in your morning brief.</string>
     <key>NSRemindersFullAccessUsageDescription</key>
     <string>Almanac includes reminders due today — and anything overdue — in your morning brief.</string>
+    <key>NSAppleEventsUsageDescription</key>
+    <string>Almanac asks Mail to send your morning brief when Gmail isn't connected directly.</string>
     <key>NSHumanReadableCopyright</key><string>Built with Claude Code.</string>
 </dict>
 </plist>

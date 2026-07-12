@@ -12,6 +12,10 @@
 		<data>
 		C3Ho2j7CHbnobTV/P3d8yhxftk0=
 		</data>
+		<key>Resources/mail_send.applescript</key>
+		<data>
+		9zjdPKsK/97aznbPqg+G4fCQZ7s=
+		</data>
 	</dict>
 	<key>files2</key>
 	<dict>
@@ -27,6 +31,13 @@
 			<key>hash2</key>
 			<data>
 			KkW3OH9qkSbTvVSvTUSy36g3lxcvl6E5+vdj5KNv0lM=
+			</data>
+		</dict>
+		<key>Resources/mail_send.applescript</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			eguWagx2DTLJLDtcD+8NcVKzJJztPCG9LB680QTL4UE=
 			</data>
 		</dict>
 	</dict>

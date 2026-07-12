@@ -39,6 +39,21 @@ enum Tidewater {
     }
 }
 
+/// Midnight — the app's own dress, after stoic: near-black calm, warm
+/// off-white serif, one sand accent, everything lowercase and unhurried.
+/// (The HTML email keeps the Tidewater broadsheet look; this is the panel.)
+enum Midnight {
+    static let void     = Color(hex: 0x0D0E11)   // window ground
+    static let card     = Color(hex: 0x16171C)   // section cards
+    static let cardEdge = Color(hex: 0x25262C)   // 1px card edges
+    static let text     = Color(hex: 0xECE9E1)   // warm off-white
+    static let dim      = Color(hex: 0x9B9891)   // secondary
+    static let faint    = Color(hex: 0x686660)   // labels, whispers
+    static let sand     = Color(hex: 0xD5C7A9)   // the one accent
+    static let clay     = Color(hex: 0xCC7053)   // overdue / alerts, softened
+    static let sage     = Color(hex: 0x93B2A2)   // progress, good news
+}
+
 extension Color {
     init(hex: UInt32) {
         self.init(.sRGB,

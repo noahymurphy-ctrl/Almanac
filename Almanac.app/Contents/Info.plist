@@ -17,6 +17,8 @@
     <string>Almanac includes today's calendar in your morning brief.</string>
     <key>NSRemindersFullAccessUsageDescription</key>
     <string>Almanac includes reminders due today — and anything overdue — in your morning brief.</string>
+    <key>NSAppleEventsUsageDescription</key>
+    <string>Almanac asks Mail to send your morning brief when Gmail isn't connected directly.</string>
     <key>NSHumanReadableCopyright</key><string>Built with Claude Code.</string>
 </dict>
 </plist>
