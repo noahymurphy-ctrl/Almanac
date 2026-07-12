@@ -15,6 +15,7 @@ final class BriefEngine {
 
     private var timer: Timer?
     private var lastSendAttempt = Date.distantPast
+    private var lastInboxScan = Date.distantPast
 
     func start() async {
         // A 5:45am paper only arrives if the app outlives reboots; register
@@ -153,6 +154,21 @@ final class BriefEngine {
               var m = StravaGatherer.weekMiles(goal: AlmanacSettings.weeklyGoalMiles) else { return }
         m.note = Composer.milesNote(weekMiles: m.weekMiles, goal: m.goal)
         b.miles = m
+        brief = b
+        BriefStore.save(b)
+    }
+
+    /// Rescans Gmail so the inbox section stays current through the day
+    /// (panel open triggers it; throttled to one scan per 5 minutes).
+    func refreshInbox() async {
+        guard brief != nil, MailBridge.credentials != nil,
+              Date().timeIntervalSince(lastInboxScan) > 300 else { return }
+        lastInboxScan = Date()
+        let (lines, error) = await MailBridge.scanInbox()
+        guard var b = brief else { return }
+        b.inbox = lines
+        b.inboxError = error
+        b.inboxConnected = true
         brief = b
         BriefStore.save(b)
     }
