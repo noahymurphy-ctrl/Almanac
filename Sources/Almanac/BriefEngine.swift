@@ -1,0 +1,144 @@
+import AppKit
+import Foundation
+import Observation
+import ServiceManagement
+
+/// Orchestrates each morning: gather → compose → persist → send.
+/// One brief per day; it generates at the delivery time if the Mac is
+/// awake, or the moment it wakes up after, whichever comes first.
+@Observable @MainActor
+final class BriefEngine {
+    var brief: Brief?
+    var generating = false
+    var lastError: String?
+    var sendStatus: String?      // "Sent 6:00 am" / error text, for the panel footer
+
+    private var timer: Timer?
+
+    func start() async {
+        // A 5:45am paper only arrives if the app outlives reboots; register
+        // once on first run — the Settings toggle can undo it.
+        if !UserDefaults.standard.bool(forKey: "almanac.loginItemOffered") {
+            UserDefaults.standard.set(true, forKey: "almanac.loginItemOffered")
+            try? SMAppService.mainApp.register()
+        }
+        await DayGatherer.shared.requestAccess()
+        await resolveLocationIfNeeded()
+
+        brief = BriefStore.load(dateKey: AlmanacSettings.dateKey())
+        if let b = brief, b.emailSent { sendStatus = "Sent \(deliveryLabel())" }
+
+        // Minute heartbeat + wake-from-sleep both funnel into the same check.
+        timer = Timer.scheduledTimer(withTimeInterval: 60, repeats: true) { [weak self] _ in
+            Task { @MainActor in await self?.tick() }
+        }
+        NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { [weak self] _ in
+            Task { @MainActor in await self?.tick() }
+        }
+        await tick()
+    }
+
+    /// Generate + send when the delivery time has passed and today has no brief yet.
+    private func tick() async {
+        guard !generating else { return }
+        let cal = Calendar.current
+        let minuteOfDay = cal.component(.hour, from: Date()) * 60 + cal.component(.minute, from: Date())
+        let due = minuteOfDay >= AlmanacSettings.deliveryMinute
+        let todayKey = AlmanacSettings.dateKey()
+        if brief?.dateKey != todayKey { brief = BriefStore.load(dateKey: todayKey) }
+        guard due, brief == nil else { return }
+        await generate(sendEmail: true)
+    }
+
+    /// Full pipeline. `sendEmail: false` refreshes the panel without re-mailing.
+    func generate(sendEmail: Bool) async {
+        generating = true
+        defer { generating = false }
+        lastError = nil
+
+        let goal = AlmanacSettings.weeklyGoalMiles
+        let lat = AlmanacSettings.latitude, lon = AlmanacSettings.longitude
+
+        async let weatherTask = WeatherGatherer.fetch(lat: lat, lon: lon)
+        async let inboxTask = MailBridge.scanInbox()
+        let events = DayGatherer.shared.todayEvents()
+        let tasks = await DayGatherer.shared.dueTasks()
+        var miles = StravaGatherer.weekMiles(goal: goal)
+        let weather = await weatherTask
+        let inbox = await inboxTask
+
+        let (lead, milesNote) = Composer.compose(
+            events: events, tasks: tasks, weather: weather.block,
+            alert: weather.alertHeadline, miles: miles, sunrise: weather.sunrise)
+        miles?.note = milesNote
+
+        var newBrief = Brief(
+            dateKey: AlmanacSettings.dateKey(),
+            generatedAt: Date(),
+            edition: AlmanacSettings.edition(),
+            lead: lead,
+            weather: weather.block,
+            alertHeadline: weather.alertHeadline,
+            events: events,
+            tasks: tasks,
+            miles: miles,
+            inbox: inbox,
+            inboxConnected: MailBridge.credentials != nil,
+            pick: DesignShelf.pick(),
+            sunrise: weather.sunrise,
+            sunset: weather.sunset,
+            moonName: WeatherGatherer.moonName(),
+            placeLabel: AlmanacSettings.placeLabel,
+            emailSent: brief?.emailSent ?? false)
+
+        if sendEmail && !newBrief.emailSent {
+            let error = await MailBridge.send(
+                to: AlmanacSettings.recipient,
+                subject: Composer.subject(for: newBrief),
+                html: EmailRenderer.render(newBrief),
+                text: EmailRenderer.renderText(newBrief))
+            if error == nil {
+                newBrief.emailSent = true
+                sendStatus = "Sent \(Date().formatted(date: .omitted, time: .shortened).lowercased())"
+            } else {
+                sendStatus = error
+            }
+        }
+
+        brief = newBrief
+        BriefStore.save(newBrief)
+    }
+
+    /// Sends a test edition right now, regardless of the once-a-day flag.
+    func sendTest() async -> String? {
+        await generate(sendEmail: false)
+        guard let b = brief else { return "Couldn't gather a brief" }
+        let error = await MailBridge.send(
+            to: AlmanacSettings.recipient,
+            subject: Composer.subject(for: b),
+            html: EmailRenderer.render(b),
+            text: EmailRenderer.renderText(b))
+        if error == nil { sendStatus = "Test sent \(Date().formatted(date: .omitted, time: .shortened).lowercased())" }
+        return error
+    }
+
+    /// Geocode the configured city once, or whenever it changes.
+    func resolveLocationIfNeeded(force: Bool = false) async {
+        guard force || (AlmanacSettings.latitude == 0 && AlmanacSettings.longitude == 0) else { return }
+        if let loc = await WeatherGatherer.geocode(city: AlmanacSettings.city) {
+            AlmanacSettings.latitude = loc.lat
+            AlmanacSettings.longitude = loc.lon
+            AlmanacSettings.placeLabel = loc.label
+        }
+    }
+
+    private func deliveryLabel() -> String {
+        let m = AlmanacSettings.deliveryMinute
+        var comps = DateComponents()
+        comps.hour = m / 60
+        comps.minute = m % 60
+        let date = Calendar.current.date(from: comps) ?? Date()
+        return date.formatted(date: .omitted, time: .shortened).lowercased()
+    }
+}

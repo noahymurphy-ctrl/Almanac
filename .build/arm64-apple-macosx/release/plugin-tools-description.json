@@ -1,0 +1,421 @@
+{
+  "builtTestProducts" : [
+
+  ],
+  "copyCommands" : {
+
+  },
+  "explicitTargetDependencyImportCheckingMode" : {
+    "none" : {
+
+    }
+  },
+  "generatedSourceTargetSet" : [
+
+  ],
+  "pluginDescriptions" : [
+
+  ],
+  "swiftCommands" : {
+    "C.Almanac-arm64-apple-macosx-release.module" : {
+      "executable" : "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc",
+      "fileList" : "/Users/noahmurphy/Developer/Almanac/.build/arm64-apple-macosx/release/Almanac.build/sources",
+      "importPath" : "/Users/noahmurphy/Developer/Almanac/.build/arm64-apple-macosx/release/Modules",
+      "inputs" : [
+        {
+          "kind" : "file",
+          "name" : "/Users/noahmurphy/Developer/Almanac/Sources/Almanac/AlmanacApp.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/noahmurphy/Developer/Almanac/Sources/Almanac/BriefEngine.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/noahmurphy/Developer/Almanac/Sources/Almanac/BriefView.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/noahmurphy/Developer/Almanac/Sources/Almanac/Composer.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/noahmurphy/Developer/Almanac/Sources/Almanac/DesignPicks.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/noahmurphy/Developer/Almanac/Sources/Almanac/EmailRenderer.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/noahmurphy/Developer/Almanac/Sources/Almanac/Gatherers.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/noahmurphy/Developer/Almanac/Sources/Almanac/MailBridge.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/noahmurphy/Developer/Almanac/Sources/Almanac/Models.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/noahmurphy/Developer/Almanac/Sources/Almanac/SettingsView.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/noahmurphy/Developer/Almanac/Sources/Almanac/Theme.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/noahmurphy/Developer/Almanac/.build/arm64-apple-macosx/release/swift-version--58304C5D6DBC2206.txt"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/noahmurphy/Developer/Almanac/.build/arm64-apple-macosx/release/Almanac.build/sources"
+        }
+      ],
+      "isLibrary" : false,
+      "moduleName" : "Almanac",
+      "moduleOutputPath" : "/Users/noahmurphy/Developer/Almanac/.build/arm64-apple-macosx/release/Modules/Almanac.swiftmodule",
+      "objects" : [
+        "/Users/noahmurphy/Developer/Almanac/.build/arm64-apple-macosx/release/Almanac.build/AlmanacApp.swift.o",
+        "/Users/noahmurphy/Developer/Almanac/.build/arm64-apple-macosx/release/Almanac.build/BriefEngine.swift.o",
+        "/Users/noahmurphy/Developer/Almanac/.build/arm64-apple-macosx/release/Almanac.build/BriefView.swift.o",
+        "/Users/noahmurphy/Developer/Almanac/.build/arm64-apple-macosx/release/Almanac.build/Composer.swift.o",
+        "/Users/noahmurphy/Developer/Almanac/.build/arm64-apple-macosx/release/Almanac.build/DesignPicks.swift.o",
+        "/Users/noahmurphy/Developer/Almanac/.build/arm64-apple-macosx/release/Almanac.build/EmailRenderer.swift.o",
+        "/Users/noahmurphy/Developer/Almanac/.build/arm64-apple-macosx/release/Almanac.build/Gatherers.swift.o",
+        "/Users/noahmurphy/Developer/Almanac/.build/arm64-apple-macosx/release/Almanac.build/MailBridge.swift.o",
+        "/Users/noahmurphy/Developer/Almanac/.build/arm64-apple-macosx/release/Almanac.build/Models.swift.o",
+        "/Users/noahmurphy/Developer/Almanac/.build/arm64-apple-macosx/release/Almanac.build/SettingsView.swift.o",
+        "/Users/noahmurphy/Developer/Almanac/.build/arm64-apple-macosx/release/Almanac.build/Theme.swift.o"
+      ],
+      "otherArguments" : [
+        "-target",
+        "arm64-apple-macosx14.0",
+        "-whole-module-optimization",
+        "-num-threads",
+        "10",
+        "-serialize-diagnostics",
+        "-O",
+        "-j10",
+        "-DSWIFT_PACKAGE",
+        "-DSWIFT_MODULE_RESOURCE_BUNDLE_UNAVAILABLE",
+        "-module-cache-path",
+        "/Users/noahmurphy/Developer/Almanac/.build/arm64-apple-macosx/release/ModuleCache",
+        "-parseable-output",
+        "-Xfrontend",
+        "-entry-point-function-name",
+        "-Xfrontend",
+        "Almanac_main",
+        "-swift-version",
+        "5",
+        "-plugin-path",
+        "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing",
+        "-sdk",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk",
+        "-F",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks",
+        "-I",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib",
+        "-L",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib",
+        "-g",
+        "-Xcc",
+        "-isysroot",
+        "-Xcc",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk",
+        "-Xcc",
+        "-F",
+        "-Xcc",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks",
+        "-Xcc",
+        "-fPIC",
+        "-Xcc",
+        "-g",
+        "-package-name",
+        "almanac"
+      ],
+      "outputFileMapPath" : "/Users/noahmurphy/Developer/Almanac/.build/arm64-apple-macosx/release/Almanac.build/output-file-map.json",
+      "outputs" : [
+        {
+          "kind" : "file",
+          "name" : "/Users/noahmurphy/Developer/Almanac/.build/arm64-apple-macosx/release/Almanac.build/AlmanacApp.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/noahmurphy/Developer/Almanac/.build/arm64-apple-macosx/release/Almanac.build/BriefEngine.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/noahmurphy/Developer/Almanac/.build/arm64-apple-macosx/release/Almanac.build/BriefView.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/noahmurphy/Developer/Almanac/.build/arm64-apple-macosx/release/Almanac.build/Composer.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/noahmurphy/Developer/Almanac/.build/arm64-apple-macosx/release/Almanac.build/DesignPicks.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/noahmurphy/Developer/Almanac/.build/arm64-apple-macosx/release/Almanac.build/EmailRenderer.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/noahmurphy/Developer/Almanac/.build/arm64-apple-macosx/release/Almanac.build/Gatherers.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/noahmurphy/Developer/Almanac/.build/arm64-apple-macosx/release/Almanac.build/MailBridge.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/noahmurphy/Developer/Almanac/.build/arm64-apple-macosx/release/Almanac.build/Models.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/noahmurphy/Developer/Almanac/.build/arm64-apple-macosx/release/Almanac.build/SettingsView.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/noahmurphy/Developer/Almanac/.build/arm64-apple-macosx/release/Almanac.build/Theme.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/noahmurphy/Developer/Almanac/.build/arm64-apple-macosx/release/Modules/Almanac.swiftmodule"
+        }
+      ],
+      "prepareForIndexing" : false,
+      "sources" : [
+        "/Users/noahmurphy/Developer/Almanac/Sources/Almanac/AlmanacApp.swift",
+        "/Users/noahmurphy/Developer/Almanac/Sources/Almanac/BriefEngine.swift",
+        "/Users/noahmurphy/Developer/Almanac/Sources/Almanac/BriefView.swift",
+        "/Users/noahmurphy/Developer/Almanac/Sources/Almanac/Composer.swift",
+        "/Users/noahmurphy/Developer/Almanac/Sources/Almanac/DesignPicks.swift",
+        "/Users/noahmurphy/Developer/Almanac/Sources/Almanac/EmailRenderer.swift",
+        "/Users/noahmurphy/Developer/Almanac/Sources/Almanac/Gatherers.swift",
+        "/Users/noahmurphy/Developer/Almanac/Sources/Almanac/MailBridge.swift",
+        "/Users/noahmurphy/Developer/Almanac/Sources/Almanac/Models.swift",
+        "/Users/noahmurphy/Developer/Almanac/Sources/Almanac/SettingsView.swift",
+        "/Users/noahmurphy/Developer/Almanac/Sources/Almanac/Theme.swift"
+      ],
+      "tempsPath" : "/Users/noahmurphy/Developer/Almanac/.build/arm64-apple-macosx/release/Almanac.build",
+      "wholeModuleOptimization" : true
+    }
+  },
+  "swiftFrontendCommands" : {
+
+  },
+  "swiftTargetScanArgs" : {
+    "Almanac" : [
+      "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc",
+      "-module-name",
+      "Almanac",
+      "-package-name",
+      "almanac",
+      "-c",
+      "/Users/noahmurphy/Developer/Almanac/Sources/Almanac/AlmanacApp.swift",
+      "/Users/noahmurphy/Developer/Almanac/Sources/Almanac/BriefEngine.swift",
+      "/Users/noahmurphy/Developer/Almanac/Sources/Almanac/BriefView.swift",
+      "/Users/noahmurphy/Developer/Almanac/Sources/Almanac/Composer.swift",
+      "/Users/noahmurphy/Developer/Almanac/Sources/Almanac/DesignPicks.swift",
+      "/Users/noahmurphy/Developer/Almanac/Sources/Almanac/EmailRenderer.swift",
+      "/Users/noahmurphy/Developer/Almanac/Sources/Almanac/Gatherers.swift",
+      "/Users/noahmurphy/Developer/Almanac/Sources/Almanac/MailBridge.swift",
+      "/Users/noahmurphy/Developer/Almanac/Sources/Almanac/Models.swift",
+      "/Users/noahmurphy/Developer/Almanac/Sources/Almanac/SettingsView.swift",
+      "/Users/noahmurphy/Developer/Almanac/Sources/Almanac/Theme.swift",
+      "-I",
+      "/Users/noahmurphy/Developer/Almanac/.build/arm64-apple-macosx/release/Modules",
+      "-target",
+      "arm64-apple-macosx14.0",
+      "-whole-module-optimization",
+      "-num-threads",
+      "10",
+      "-serialize-diagnostics",
+      "-O",
+      "-j10",
+      "-DSWIFT_PACKAGE",
+      "-DSWIFT_MODULE_RESOURCE_BUNDLE_UNAVAILABLE",
+      "-module-cache-path",
+      "/Users/noahmurphy/Developer/Almanac/.build/arm64-apple-macosx/release/ModuleCache",
+      "-parseable-output",
+      "-Xfrontend",
+      "-entry-point-function-name",
+      "-Xfrontend",
+      "Almanac_main",
+      "-swift-version",
+      "5",
+      "-plugin-path",
+      "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing",
+      "-sdk",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk",
+      "-F",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks",
+      "-I",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib",
+      "-L",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib",
+      "-g",
+      "-Xcc",
+      "-isysroot",
+      "-Xcc",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk",
+      "-Xcc",
+      "-F",
+      "-Xcc",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks",
+      "-Xcc",
+      "-fPIC",
+      "-Xcc",
+      "-g",
+      "-package-name",
+      "almanac",
+      "-driver-use-frontend-path",
+      "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc"
+    ]
+  },
+  "targetDependencyMap" : {
+    "Almanac" : [
+
+    ]
+  },
+  "testDiscoveryCommands" : {
+
+  },
+  "testEntryPointCommands" : {
+
+  },
+  "traitConfiguration" : {
+    "default" : {
+
+    }
+  },
+  "writeCommands" : {
+    "/Users/noahmurphy/Developer/Almanac/.build/arm64-apple-macosx/release/Almanac.build/sources" : {
+      "alwaysOutOfDate" : false,
+      "inputs" : [
+        {
+          "kind" : "virtual",
+          "name" : "<sources-file-list>"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/noahmurphy/Developer/Almanac/Sources/Almanac/AlmanacApp.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/noahmurphy/Developer/Almanac/Sources/Almanac/BriefEngine.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/noahmurphy/Developer/Almanac/Sources/Almanac/BriefView.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/noahmurphy/Developer/Almanac/Sources/Almanac/Composer.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/noahmurphy/Developer/Almanac/Sources/Almanac/DesignPicks.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/noahmurphy/Developer/Almanac/Sources/Almanac/EmailRenderer.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/noahmurphy/Developer/Almanac/Sources/Almanac/Gatherers.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/noahmurphy/Developer/Almanac/Sources/Almanac/MailBridge.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/noahmurphy/Developer/Almanac/Sources/Almanac/Models.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/noahmurphy/Developer/Almanac/Sources/Almanac/SettingsView.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/noahmurphy/Developer/Almanac/Sources/Almanac/Theme.swift"
+        }
+      ],
+      "outputFilePath" : "/Users/noahmurphy/Developer/Almanac/.build/arm64-apple-macosx/release/Almanac.build/sources"
+    },
+    "/Users/noahmurphy/Developer/Almanac/.build/arm64-apple-macosx/release/Almanac.product/Objects.LinkFileList" : {
+      "alwaysOutOfDate" : false,
+      "inputs" : [
+        {
+          "kind" : "virtual",
+          "name" : "<link-file-list>"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/noahmurphy/Developer/Almanac/.build/arm64-apple-macosx/release/Almanac.build/AlmanacApp.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/noahmurphy/Developer/Almanac/.build/arm64-apple-macosx/release/Almanac.build/BriefEngine.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/noahmurphy/Developer/Almanac/.build/arm64-apple-macosx/release/Almanac.build/BriefView.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/noahmurphy/Developer/Almanac/.build/arm64-apple-macosx/release/Almanac.build/Composer.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/noahmurphy/Developer/Almanac/.build/arm64-apple-macosx/release/Almanac.build/DesignPicks.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/noahmurphy/Developer/Almanac/.build/arm64-apple-macosx/release/Almanac.build/EmailRenderer.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/noahmurphy/Developer/Almanac/.build/arm64-apple-macosx/release/Almanac.build/Gatherers.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/noahmurphy/Developer/Almanac/.build/arm64-apple-macosx/release/Almanac.build/MailBridge.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/noahmurphy/Developer/Almanac/.build/arm64-apple-macosx/release/Almanac.build/Models.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/noahmurphy/Developer/Almanac/.build/arm64-apple-macosx/release/Almanac.build/SettingsView.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/noahmurphy/Developer/Almanac/.build/arm64-apple-macosx/release/Almanac.build/Theme.swift.o"
+        }
+      ],
+      "outputFilePath" : "/Users/noahmurphy/Developer/Almanac/.build/arm64-apple-macosx/release/Almanac.product/Objects.LinkFileList"
+    },
+    "/Users/noahmurphy/Developer/Almanac/.build/arm64-apple-macosx/release/swift-version--58304C5D6DBC2206.txt" : {
+      "alwaysOutOfDate" : true,
+      "inputs" : [
+        {
+          "kind" : "virtual",
+          "name" : "<swift-get-version>"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc"
+        }
+      ],
+      "outputFilePath" : "/Users/noahmurphy/Developer/Almanac/.build/arm64-apple-macosx/release/swift-version--58304C5D6DBC2206.txt"
+    }
+  }
+}
