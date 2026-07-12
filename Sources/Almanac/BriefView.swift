@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// The panel edition, after stoic: near-black calm, warm serif, lowercase
-/// voice, one quiet card per section, everything arriving in a slow breath.
+/// The panel edition: black ink on white, monospaced like the wire
+/// edition, sections split by hairlines, one custom glyph per section.
 struct BriefView: View {
     @Bindable var engine: BriefEngine
     @State private var showSettings = false
@@ -10,39 +10,38 @@ struct BriefView: View {
     var body: some View {
         VStack(spacing: 0) {
             ScrollView(showsIndicators: false) {
-                VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: 0) {
                     header
                     if let brief = engine.brief {
-                        if let alert = brief.alertHeadline {
-                            card(delay: 0.05) { alertBlock(alert) }
-                        }
-                        card(delay: 0.10) { leadBlock(brief) }
-                        if let w = brief.weather { card(delay: 0.16) { weatherBlock(w, brief: brief) } }
-                        card(delay: 0.22) { dayBlock(brief) }
-                        if !brief.tasks.isEmpty { card(delay: 0.28) { tasksBlock(brief.tasks) } }
-                        if let m = brief.miles { card(delay: 0.34) { milesBlock(m) } }
-                        card(delay: 0.40) { inboxBlock(brief) }
-                        card(delay: 0.46) { studyBlock(brief.pick) }
+                        if let alert = brief.alertHeadline { alertBand(alert) }
+                        section(.sun, "THIS MORNING") { leadBlock(brief) }
+                        if let w = brief.weather { section(.cloud, "WEATHER") { weatherBlock(w) } }
+                        section(.calendar, "THE DAY") { dayBlock(brief) }
+                        if !brief.tasks.isEmpty { section(.check, "TASKS") { tasksBlock(brief.tasks) } }
+                        if let m = brief.miles { section(.route, "MILES") { milesBlock(m) } }
+                        section(.mail, "INBOX") { inboxBlock(brief) }
+                        section(.book, "TODAY'S STUDY") { studyBlock(brief.pick) }
                     } else {
                         emptyState
                     }
                 }
-                .padding(20)
-                .padding(.top, 6)
+                .padding(.horizontal, 24)
+                .padding(.top, 22)
+                .padding(.bottom, 12)
             }
             footer
         }
         .frame(width: 384, height: 640)
-        .background(Midnight.void)
-        .preferredColorScheme(.dark)   // native controls always legible
+        .background(Mono.paper)
+        .preferredColorScheme(.light)   // native controls stay ink-on-white
         .sheet(isPresented: $showSettings) { SettingsView(engine: engine) }
         .onAppear {
             appeared = false
-            withAnimation(.easeOut(duration: 0.9).delay(0.05)) { appeared = true }
+            withAnimation(.easeOut(duration: 0.5).delay(0.05)) { appeared = true }
         }
     }
 
-    // MARK: Header — the greeting
+    // MARK: Header
 
     private var greeting: String {
         let hour = Calendar.current.component(.hour, from: Date())
@@ -55,124 +54,126 @@ struct BriefView: View {
     }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            MidnightSun(risen: appeared)
-                .frame(width: 30, height: 20)
-                .padding(.bottom, 8)
-            Text(greeting)
-                .font(.system(size: 27, weight: .light, design: .serif))
-                .foregroundStyle(Midnight.text)
-            HStack(spacing: 6) {
-                Text(Date().formatted(.dateTime.weekday(.wide).month(.wide).day()).lowercased())
-                if let n = engine.brief?.edition { Text("· no. \(n)") }
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                GlyphView(glyph: .sun, size: 15)
+                Text("ALMANAC")
+                    .font(Mono.type(12, .bold))
+                    .kerning(3.5)
+                    .foregroundStyle(Mono.ink)
+                Spacer()
+                if let n = engine.brief?.edition {
+                    Text("NO. \(n)")
+                        .font(Mono.type(10))
+                        .foregroundStyle(Mono.faint)
+                }
             }
-            .font(.system(size: 12, design: .serif))
-            .foregroundStyle(Midnight.faint)
-            if let sr = engine.brief?.sunrise, let ss = engine.brief?.sunset {
-                Text("first light \(sr.lowercased()) · last \(ss.lowercased()) · \(engine.brief?.moonName.lowercased() ?? "")")
-                    .font(.system(size: 11, design: .serif).italic())
-                    .foregroundStyle(Midnight.faint)
+            Text(greeting)
+                .font(Mono.type(17, .semibold))
+                .foregroundStyle(Mono.ink)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(Date().formatted(.dateTime.weekday(.wide).month(.wide).day()).lowercased())
+                    .font(Mono.type(11))
+                    .foregroundStyle(Mono.dim)
+                if let sr = engine.brief?.sunrise, let ss = engine.brief?.sunset {
+                    Text("sun \(sr.lowercased()) - \(ss.lowercased())  ·  \(engine.brief?.moonName.lowercased() ?? "")")
+                        .font(Mono.type(10))
+                        .foregroundStyle(Mono.faint)
+                }
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 4)
-        .padding(.bottom, 6)
+        .padding(.bottom, 16)
         .opacity(appeared ? 1 : 0)
     }
 
-    // MARK: Card scaffold
+    // MARK: Section scaffold
 
-    private func card(delay: Double, @ViewBuilder content: () -> some View) -> some View {
-        content()
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(18)
-            .background(Midnight.card)
-            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .strokeBorder(Midnight.cardEdge, lineWidth: 1)
-            )
-            .opacity(appeared ? 1 : 0)
-            .offset(y: appeared ? 0 : 14)
-            .animation(.easeOut(duration: 0.7).delay(delay), value: appeared)
+    private func section(_ glyph: Glyph, _ label: String,
+                         @ViewBuilder content: () -> some View) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Rectangle().fill(Mono.rule).frame(height: 1)
+            HStack(spacing: 7) {
+                GlyphView(glyph: glyph, size: 12, color: Mono.ink)
+                Text(label)
+                    .font(Mono.type(10, .bold))
+                    .kerning(2)
+                    .foregroundStyle(Mono.ink)
+            }
+            .padding(.top, 4)
+            content()
+                .padding(.bottom, 14)
+        }
+        .opacity(appeared ? 1 : 0)
     }
 
-    private func whisper(_ text: String) -> some View {
-        Text(text)
-            .font(.system(size: 11, design: .serif))
-            .foregroundStyle(Midnight.faint)
-            .padding(.bottom, 8)
+    private func alertBand(_ alert: String) -> some View {
+        HStack(spacing: 8) {
+            GlyphView(glyph: .bell, size: 12, color: Mono.paper)
+            Text(alert.uppercased())
+                .font(Mono.type(10, .bold))
+                .kerning(1)
+                .foregroundStyle(Mono.paper)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 8)
+        .background(Mono.ink)
+        .padding(.bottom, 14)
     }
 
     // MARK: Sections
 
-    private func alertBlock(_ alert: String) -> some View {
-        HStack(spacing: 10) {
-            Circle().fill(Midnight.clay).frame(width: 6, height: 6)
-            Text(alert.lowercased())
-                .font(.system(size: 14, design: .serif))
-                .foregroundStyle(Midnight.clay)
-        }
-    }
-
     private func leadBlock(_ brief: Brief) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            whisper("this morning")
-            Text(brief.lead)
-                .font(.system(size: 15, weight: .light, design: .serif))
-                .lineSpacing(6)
-                .foregroundStyle(Midnight.text)
-        }
+        Text(brief.lead)
+            .font(Mono.type(12))
+            .lineSpacing(5)
+            .foregroundStyle(Mono.ink)
     }
 
-    private func weatherBlock(_ w: WeatherBlock, brief: Brief) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            whisper("the weather")
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
+    private func weatherBlock(_ w: WeatherBlock) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
                 Text("\(w.now)°")
-                    .font(.system(size: 40, weight: .ultraLight, design: .serif))
-                    .foregroundStyle(Midnight.text)
-                VStack(alignment: .leading, spacing: 2) {
+                    .font(Mono.type(30, .bold))
+                    .foregroundStyle(Mono.ink)
+                VStack(alignment: .leading, spacing: 1) {
                     Text(w.summary.lowercased())
-                        .font(.system(size: 14, design: .serif))
-                        .foregroundStyle(Midnight.dim)
-                    Text("high \(w.high)° · low \(w.low)°")
-                        .font(.system(size: 12, design: .serif).monospacedDigit())
-                        .foregroundStyle(Midnight.faint)
+                        .font(Mono.type(12))
+                        .foregroundStyle(Mono.ink)
+                    Text("high \(w.high)  low \(w.low)")
+                        .font(Mono.type(10))
+                        .foregroundStyle(Mono.dim)
                 }
             }
             if let rain = w.rainWindow {
-                Text(rain.lowercased())
-                    .font(.system(size: 12, design: .serif).italic())
-                    .foregroundStyle(Midnight.sand)
-                    .padding(.top, 6)
+                Text("* \(rain.lowercased())")
+                    .font(Mono.type(11))
+                    .foregroundStyle(Mono.dim)
             }
         }
     }
 
     private func dayBlock(_ brief: Brief) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            whisper("the day")
+        Group {
             if brief.events.isEmpty {
-                Text("no appointments — the day is yours.")
-                    .font(.system(size: 14, weight: .light, design: .serif).italic())
-                    .foregroundStyle(Midnight.dim)
+                Text("no appointments - the day is yours.")
+                    .font(Mono.type(12))
+                    .foregroundStyle(Mono.dim)
             } else {
-                VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: 9) {
                     ForEach(brief.events) { e in
-                        HStack(alignment: .firstTextBaseline, spacing: 12) {
-                            Text(e.time.lowercased())
-                                .font(.system(size: 12, design: .serif).monospacedDigit())
-                                .foregroundStyle(Midnight.sand)
-                                .frame(width: 60, alignment: .leading)
+                        HStack(alignment: .firstTextBaseline, spacing: 10) {
+                            Text(e.time.lowercased().replacingOccurrences(of: " ", with: ""))
+                                .font(Mono.type(11, .bold))
+                                .foregroundStyle(Mono.ink)
+                                .frame(width: 58, alignment: .leading)
                             VStack(alignment: .leading, spacing: 1) {
                                 Text(e.title)
-                                    .font(.system(size: 14, design: .serif))
-                                    .foregroundStyle(Midnight.text)
+                                    .font(Mono.type(12))
+                                    .foregroundStyle(Mono.ink)
                                 if let loc = e.location {
                                     Text(loc.lowercased())
-                                        .font(.system(size: 11, design: .serif))
-                                        .foregroundStyle(Midnight.faint)
+                                        .font(Mono.type(10))
+                                        .foregroundStyle(Mono.faint)
                                 }
                             }
                         }
@@ -183,28 +184,21 @@ struct BriefView: View {
     }
 
     private func tasksBlock(_ tasks: [TaskLine]) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            whisper("tasks")
-            VStack(alignment: .leading, spacing: 9) {
-                ForEach(tasks) { t in
-                    HStack(alignment: .firstTextBaseline, spacing: 11) {
-                        Circle()
-                            .strokeBorder(t.overdue ? Midnight.clay : Midnight.faint, lineWidth: 1.2)
-                            .frame(width: 10, height: 10)
-                        Text(t.title)
-                            .font(.system(size: 14, design: .serif))
-                            .foregroundStyle(Midnight.text)
-                        Spacer(minLength: 0)
-                        if t.overdue {
-                            Text("overdue")
-                                .font(.system(size: 11, design: .serif).italic())
-                                .foregroundStyle(Midnight.clay)
-                        } else if let due = t.dueLabel {
-                            Text(due.lowercased())
-                                .font(.system(size: 11, design: .serif))
-                                .foregroundStyle(Midnight.faint)
-                        }
-                    }
+        VStack(alignment: .leading, spacing: 8) {
+            ForEach(tasks) { t in
+                HStack(alignment: .firstTextBaseline, spacing: 9) {
+                    Circle()
+                        .strokeBorder(Mono.ink, lineWidth: 1.3)
+                        .background(Circle().fill(t.overdue ? Mono.ink : .clear).padding(3))
+                        .frame(width: 11, height: 11)
+                    Text(t.title)
+                        .font(Mono.type(12))
+                        .foregroundStyle(Mono.ink)
+                    Spacer(minLength: 0)
+                    Text(t.overdue ? "OVERDUE" : (t.dueLabel?.lowercased() ?? ""))
+                        .font(Mono.type(9, t.overdue ? .bold : .regular))
+                        .kerning(t.overdue ? 1 : 0)
+                        .foregroundStyle(t.overdue ? Mono.ink : Mono.faint)
                 }
             }
         }
@@ -212,64 +206,64 @@ struct BriefView: View {
 
     private func milesBlock(_ m: MilesBlock) -> some View {
         let fraction = max(0, min(1, m.weekMiles / max(m.goal, 0.1)))
-        return VStack(alignment: .leading, spacing: 0) {
-            whisper("the week's miles")
+        return VStack(alignment: .leading, spacing: 7) {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text(m.weekMiles == m.weekMiles.rounded() ? "\(Int(m.weekMiles))" : String(format: "%.1f", m.weekMiles))
-                    .font(.system(size: 26, weight: .light, design: .serif).monospacedDigit())
-                    .foregroundStyle(Midnight.text)
-                Text("of \(Int(m.goal))")
-                    .font(.system(size: 13, design: .serif))
-                    .foregroundStyle(Midnight.dim)
+                    .font(Mono.type(22, .bold))
+                    .foregroundStyle(Mono.ink)
+                Text("/ \(Int(m.goal)) mi")
+                    .font(Mono.type(11))
+                    .foregroundStyle(Mono.dim)
             }
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
-                    Capsule().fill(Midnight.cardEdge)
-                    Capsule().fill(Midnight.sage)
+                    Rectangle().fill(Mono.rule)
+                    Rectangle().fill(Mono.ink)
                         .frame(width: appeared ? geo.size.width * fraction : 0)
                 }
             }
-            .frame(height: 3)
-            .padding(.vertical, 10)
-            .animation(.easeOut(duration: 1.2).delay(0.5), value: appeared)
+            .frame(height: 5)
+            .animation(.easeOut(duration: 0.8).delay(0.2), value: appeared)
             Text(m.note.lowercased())
-                .font(.system(size: 12, design: .serif).italic())
-                .foregroundStyle(Midnight.dim)
+                .font(Mono.type(10))
+                .foregroundStyle(Mono.dim)
             if let last = m.lastActivity {
                 Text("last out: \(last.lowercased())")
-                    .font(.system(size: 11, design: .serif))
-                    .foregroundStyle(Midnight.faint)
-                    .padding(.top, 2)
+                    .font(Mono.type(10))
+                    .foregroundStyle(Mono.faint)
             }
         }
     }
 
     private func inboxBlock(_ brief: Brief) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            whisper("the inbox")
-            if !brief.inboxConnected {
-                Text("connect gmail in settings and mornings will flag the mail that needs you.")
-                    .font(.system(size: 13, weight: .light, design: .serif).italic())
-                    .foregroundStyle(Midnight.dim)
+        Group {
+            if let error = brief.inboxError {
+                Text("scan failed: \(error.lowercased())")
+                    .font(Mono.type(11))
+                    .foregroundStyle(Mono.ink)
+            } else if !brief.inboxConnected {
+                Text("add your gmail app password in settings to flag mail that needs a reply.")
+                    .font(Mono.type(11))
+                    .foregroundStyle(Mono.dim)
             } else if brief.inbox.isEmpty {
-                Text("nothing waiting on a reply. a clean slate.")
-                    .font(.system(size: 14, weight: .light, design: .serif).italic())
-                    .foregroundStyle(Midnight.dim)
+                Text("nothing waiting on a reply.")
+                    .font(Mono.type(12))
+                    .foregroundStyle(Mono.dim)
             } else {
-                VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: 8) {
                     ForEach(brief.inbox) { m in
                         VStack(alignment: .leading, spacing: 1) {
-                            HStack(spacing: 8) {
+                            HStack(spacing: 7) {
                                 Text(m.fromName)
-                                    .font(.system(size: 13.5, design: .serif))
-                                    .foregroundStyle(Midnight.text)
+                                    .font(Mono.type(11.5, .bold))
+                                    .foregroundStyle(Mono.ink)
                                 Text(m.ageLabel)
-                                    .font(.system(size: 11, design: .serif))
-                                    .foregroundStyle(Midnight.faint)
+                                    .font(Mono.type(9.5))
+                                    .foregroundStyle(Mono.faint)
                             }
                             Text(m.subject)
-                                .font(.system(size: 12.5, weight: .light, design: .serif))
-                                .foregroundStyle(Midnight.dim)
+                                .font(Mono.type(11))
+                                .foregroundStyle(Mono.dim)
                                 .lineLimit(1)
                         }
                     }
@@ -280,30 +274,35 @@ struct BriefView: View {
 
     private func studyBlock(_ pick: DesignPick) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            whisper("today's study — \(pick.category.lowercased())")
+            Text(pick.category.lowercased())
+                .font(Mono.type(9.5))
+                .kerning(1)
+                .foregroundStyle(Mono.faint)
             Link(destination: URL(string: pick.url) ?? URL(string: "https://siteinspire.com")!) {
-                Text(pick.title)
-                    .font(.system(size: 16, weight: .regular, design: .serif))
-                    .foregroundStyle(Midnight.sand)
-                    .underline(color: Midnight.sand.opacity(0.35))
+                Text(pick.title + "  ->")
+                    .font(Mono.type(13, .bold))
+                    .foregroundStyle(Mono.ink)
+                    .underline()
             }
             Text(pick.blurb)
-                .font(.system(size: 12.5, weight: .light, design: .serif))
+                .font(Mono.type(11))
                 .lineSpacing(4)
-                .foregroundStyle(Midnight.dim)
+                .foregroundStyle(Mono.dim)
         }
+        .padding(12)
+        .overlay(Rectangle().strokeBorder(Mono.ink, lineWidth: 1.2))
     }
 
     private var emptyState: some View {
         VStack(spacing: 14) {
-            Text(engine.generating ? "setting this morning's edition…" : "no edition yet today.")
-                .font(.system(size: 14, weight: .light, design: .serif).italic())
-                .foregroundStyle(Midnight.dim)
+            Text(engine.generating ? "setting this morning's edition..." : "no edition yet today.")
+                .font(Mono.type(12))
+                .foregroundStyle(Mono.dim)
             if !engine.generating {
-                Button("set today's edition") {
+                Button("SET TODAY'S EDITION") {
                     Task { await engine.generate(sendEmail: false) }
                 }
-                .buttonStyle(SandButton())
+                .buttonStyle(InkButton())
             }
         }
         .frame(maxWidth: .infinity)
@@ -317,57 +316,38 @@ struct BriefView: View {
             Button {
                 Task { await engine.generate(sendEmail: false) }
             } label: {
-                Image(systemName: "arrow.clockwise").font(.system(size: 11, weight: .light))
+                GlyphView(glyph: .refresh, size: 12, color: Mono.dim)
             }
             .buttonStyle(.plain)
-            .foregroundStyle(Midnight.faint)
             .help("refresh the edition")
 
-            Text(engine.generating ? "gathering…" : (engine.sendStatus?.lowercased() ?? ""))
-                .font(.system(size: 11, design: .serif).italic())
-                .foregroundStyle(Midnight.faint)
+            Text(engine.generating ? "gathering..." : (engine.sendStatus?.lowercased() ?? ""))
+                .font(Mono.type(10))
+                .foregroundStyle(Mono.faint)
                 .lineLimit(1)
             Spacer()
             Button {
                 showSettings = true
             } label: {
-                Image(systemName: "circle.grid.2x1").font(.system(size: 11, weight: .light))
+                GlyphView(glyph: .gear, size: 12, color: Mono.dim)
             }
             .buttonStyle(.plain)
-            .foregroundStyle(Midnight.faint)
         }
-        .padding(.horizontal, 18)
-        .padding(.vertical, 12)
-        .background(Midnight.void)
-        .overlay(alignment: .top) { Rectangle().fill(Midnight.cardEdge).frame(height: 1) }
+        .padding(.horizontal, 20)
+        .padding(.vertical, 11)
+        .background(Mono.paper)
+        .overlay(alignment: .top) { Rectangle().fill(Mono.rule).frame(height: 1) }
     }
 }
 
-// MARK: - Ornaments
-
-/// A thin line-art sun easing over its horizon — the only drawing in the app.
-struct MidnightSun: View {
-    var risen: Bool
-    var body: some View {
-        ZStack(alignment: .bottom) {
-            Circle()
-                .stroke(Midnight.sand, lineWidth: 1.2)
-                .frame(width: 14, height: 14)
-                .offset(y: risen ? -2 : 9)
-                .clipShape(Rectangle().offset(y: -0.6))
-            Rectangle().fill(Midnight.faint).frame(height: 1)
-        }
-        .animation(.easeOut(duration: 1.3), value: risen)
-    }
-}
-
-struct SandButton: ButtonStyle {
+struct InkButton: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(size: 12.5, design: .serif))
-            .foregroundStyle(configuration.isPressed ? Midnight.void.opacity(0.7) : Midnight.void)
-            .padding(.horizontal, 16)
+            .font(Mono.type(10.5, .bold))
+            .kerning(1.5)
+            .foregroundStyle(configuration.isPressed ? Mono.dim : Mono.paper)
+            .padding(.horizontal, 14)
             .padding(.vertical, 8)
-            .background(Capsule().fill(Midnight.sand))
+            .background(Rectangle().fill(Mono.ink))
     }
 }

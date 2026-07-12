@@ -57,6 +57,8 @@ def scan(req):
         name, addr = parseaddr(decode(headers.get("From")))
         if re.search(r"no-?reply|donotreply|notifications?@|mailer-daemon", addr, re.I):
             continue
+        if addr.lower() == req["email"].lower():
+            continue  # Almanac's own editions must not scan themselves
         age_hours = 0
         try:
             sent = parsedate_to_datetime(headers.get("Date"))

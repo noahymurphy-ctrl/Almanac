@@ -52,6 +52,10 @@
         },
         {
           "kind" : "file",
+          "name" : "/Users/noahmurphy/Developer/Almanac/Sources/Almanac/Icons.swift"
+        },
+        {
+          "kind" : "file",
           "name" : "/Users/noahmurphy/Developer/Almanac/Sources/Almanac/MailBridge.swift"
         },
         {
@@ -86,6 +90,7 @@
         "/Users/noahmurphy/Developer/Almanac/.build/arm64-apple-macosx/release/Almanac.build/DesignPicks.swift.o",
         "/Users/noahmurphy/Developer/Almanac/.build/arm64-apple-macosx/release/Almanac.build/EmailRenderer.swift.o",
         "/Users/noahmurphy/Developer/Almanac/.build/arm64-apple-macosx/release/Almanac.build/Gatherers.swift.o",
+        "/Users/noahmurphy/Developer/Almanac/.build/arm64-apple-macosx/release/Almanac.build/Icons.swift.o",
         "/Users/noahmurphy/Developer/Almanac/.build/arm64-apple-macosx/release/Almanac.build/MailBridge.swift.o",
         "/Users/noahmurphy/Developer/Almanac/.build/arm64-apple-macosx/release/Almanac.build/Models.swift.o",
         "/Users/noahmurphy/Developer/Almanac/.build/arm64-apple-macosx/release/Almanac.build/SettingsView.swift.o",
@@ -169,6 +174,10 @@
         },
         {
           "kind" : "file",
+          "name" : "/Users/noahmurphy/Developer/Almanac/.build/arm64-apple-macosx/release/Almanac.build/Icons.swift.o"
+        },
+        {
+          "kind" : "file",
           "name" : "/Users/noahmurphy/Developer/Almanac/.build/arm64-apple-macosx/release/Almanac.build/MailBridge.swift.o"
         },
         {
@@ -197,6 +206,7 @@
         "/Users/noahmurphy/Developer/Almanac/Sources/Almanac/DesignPicks.swift",
         "/Users/noahmurphy/Developer/Almanac/Sources/Almanac/EmailRenderer.swift",
         "/Users/noahmurphy/Developer/Almanac/Sources/Almanac/Gatherers.swift",
+        "/Users/noahmurphy/Developer/Almanac/Sources/Almanac/Icons.swift",
         "/Users/noahmurphy/Developer/Almanac/Sources/Almanac/MailBridge.swift",
         "/Users/noahmurphy/Developer/Almanac/Sources/Almanac/Models.swift",
         "/Users/noahmurphy/Developer/Almanac/Sources/Almanac/SettingsView.swift",
@@ -224,6 +234,7 @@
       "/Users/noahmurphy/Developer/Almanac/Sources/Almanac/DesignPicks.swift",
       "/Users/noahmurphy/Developer/Almanac/Sources/Almanac/EmailRenderer.swift",
       "/Users/noahmurphy/Developer/Almanac/Sources/Almanac/Gatherers.swift",
+      "/Users/noahmurphy/Developer/Almanac/Sources/Almanac/Icons.swift",
       "/Users/noahmurphy/Developer/Almanac/Sources/Almanac/MailBridge.swift",
       "/Users/noahmurphy/Developer/Almanac/Sources/Almanac/Models.swift",
       "/Users/noahmurphy/Developer/Almanac/Sources/Almanac/SettingsView.swift",
@@ -332,6 +343,10 @@
         },
         {
           "kind" : "file",
+          "name" : "/Users/noahmurphy/Developer/Almanac/Sources/Almanac/Icons.swift"
+        },
+        {
+          "kind" : "file",
           "name" : "/Users/noahmurphy/Developer/Almanac/Sources/Almanac/MailBridge.swift"
         },
         {
@@ -383,6 +398,10 @@
         {
           "kind" : "file",
           "name" : "/Users/noahmurphy/Developer/Almanac/.build/arm64-apple-macosx/release/Almanac.build/Gatherers.swift.o"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/noahmurphy/Developer/Almanac/.build/arm64-apple-macosx/release/Almanac.build/Icons.swift.o"
         },
         {
           "kind" : "file",

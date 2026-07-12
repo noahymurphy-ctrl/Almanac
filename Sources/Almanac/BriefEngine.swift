@@ -93,7 +93,7 @@ final class BriefEngine {
         let tasks = await DayGatherer.shared.dueTasks()
         var miles = StravaGatherer.weekMiles(goal: goal)
         let weather = await weatherTask
-        let inbox = await inboxTask
+        let (inbox, inboxError) = await inboxTask
 
         let (lead, milesNote) = Composer.compose(
             events: events, tasks: tasks, weather: weather.block,
@@ -112,6 +112,7 @@ final class BriefEngine {
             miles: miles,
             inbox: inbox,
             inboxConnected: MailBridge.credentials != nil,
+            inboxError: inboxError,
             pick: DesignShelf.pick(),
             sunrise: weather.sunrise,
             sunset: weather.sunset,
@@ -143,6 +144,17 @@ final class BriefEngine {
             text: EmailRenderer.renderText(b))
         if error == nil { sendStatus = "Test sent \(Date().formatted(date: .omitted, time: .shortened).lowercased())" }
         return error
+    }
+
+    /// Re-reads the Strava cache so the panel always shows fresh miles
+    /// (the sync runs every 15 minutes; opening the panel picks it up).
+    func refreshMiles() {
+        guard var b = brief,
+              var m = StravaGatherer.weekMiles(goal: AlmanacSettings.weeklyGoalMiles) else { return }
+        m.note = Composer.milesNote(weekMiles: m.weekMiles, goal: m.goal)
+        b.miles = m
+        brief = b
+        BriefStore.save(b)
     }
 
     /// Geocode the configured city once, or whenever it changes.

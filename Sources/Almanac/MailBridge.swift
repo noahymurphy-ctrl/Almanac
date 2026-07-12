@@ -26,14 +26,20 @@ enum MailBridge {
         return (email, password)
     }
 
-    static func scanInbox(max: Int = 4) async -> [InboxLine] {
-        guard let creds = credentials else { return [] }
+    /// Scans unread primary mail. Failures come back as a message, never
+    /// silently — "no mail" and "scan broke" must look different.
+    static func scanInbox(max: Int = 4) async -> (lines: [InboxLine], error: String?) {
+        guard let creds = credentials else { return ([], nil) }
         let request: [String: Any] = ["mode": "scan", "email": creds.email,
                                       "password": creds.password, "max": max]
-        guard let data = await run(request),
-              let result = try? JSONDecoder().decode(ScanResult.self, from: data),
-              result.ok, let messages = result.messages else { return [] }
-        return messages.map { m in
+        guard let data = await run(request) else { return ([], "mail bridge failed to run") }
+        guard let result = try? JSONDecoder().decode(ScanResult.self, from: data) else {
+            return ([], "mail bridge returned something unreadable")
+        }
+        guard result.ok, let messages = result.messages else {
+            return ([], result.error ?? "unknown scan error")
+        }
+        let lines = messages.map { m in
             let age: String
             switch m.age_hours {
             case 0: age = "just now"
@@ -44,6 +50,7 @@ enum MailBridge {
             return InboxLine(fromName: m.from_name, fromEmail: m.from_email,
                              subject: m.subject, ageLabel: age)
         }
+        return (lines, nil)
     }
 
     /// Sends the brief. With a Gmail app password it goes out as the full

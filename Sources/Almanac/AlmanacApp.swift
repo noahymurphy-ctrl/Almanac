@@ -63,6 +63,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func showPanel() {
+        engine.refreshMiles()
         guard let screen = statusItem.button?.window?.screen ?? NSScreen.main else { return }
         let visible = screen.visibleFrame
         let anchorX = statusItem.button?.window?.frame.midX ?? visible.maxX

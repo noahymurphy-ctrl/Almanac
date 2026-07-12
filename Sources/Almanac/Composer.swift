@@ -56,25 +56,27 @@ enum Composer {
 
         let lead = sentences.prefix(4).joined(separator: " ")
 
-        // Miles note: honest pace judgment against the weekly goal.
-        var milesNote = ""
-        if let m = miles {
-            let weekday = Calendar.current.component(.weekday, from: Date())  // Sun=1
-            let daysIn = weekday == 1 ? 7 : weekday - 1                        // Monday-start
-            let expected = m.goal * Double(daysIn) / 7.0
-            let remaining = max(0, m.goal - m.weekMiles)
-            if m.weekMiles >= m.goal {
-                milesNote = "Goal met — anything more is gravy."
-            } else if m.weekMiles >= expected {
-                milesNote = String(format: "Ahead of pace. %.1f mi to go by Sunday.", remaining)
-            } else if daysIn >= 6 {
-                milesNote = String(format: "%.1f mi needed by Sunday — it comes down to today.", remaining)
-            } else {
-                let perDay = remaining / Double(8 - daysIn)
-                milesNote = String(format: "A touch behind pace — about %.1f mi a day closes it.", perDay)
-            }
+        let note = miles.map { milesNote(weekMiles: $0.weekMiles, goal: $0.goal) } ?? ""
+        return (lead, note)
+    }
+
+    /// Honest pace judgment against the weekly goal (also used when the
+    /// panel refreshes miles mid-day).
+    static func milesNote(weekMiles: Double, goal: Double) -> String {
+        let weekday = Calendar.current.component(.weekday, from: Date())  // Sun=1
+        let daysIn = weekday == 1 ? 7 : weekday - 1                        // Monday-start
+        let expected = goal * Double(daysIn) / 7.0
+        let remaining = max(0, goal - weekMiles)
+        if weekMiles >= goal {
+            return "Goal met — anything more is gravy."
+        } else if weekMiles >= expected {
+            return String(format: "Ahead of pace. %.1f mi to go by Sunday.", remaining)
+        } else if daysIn >= 6 {
+            return String(format: "%.1f mi needed by Sunday — it comes down to today.", remaining)
+        } else {
+            let perDay = remaining / Double(8 - daysIn)
+            return String(format: "A touch behind pace — about %.1f mi a day closes it.", perDay)
         }
-        return (lead, milesNote)
     }
 
     /// Subject line for the email — dateline plus the single most useful fact.

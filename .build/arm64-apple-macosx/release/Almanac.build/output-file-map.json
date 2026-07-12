@@ -46,6 +46,12 @@
     "swift-dependencies": "/Users/noahmurphy/Developer/Almanac/.build/arm64-apple-macosx/release/Almanac.build/Gatherers.swiftdeps",
     "diagnostics": "/Users/noahmurphy/Developer/Almanac/.build/arm64-apple-macosx/release/Almanac.build/Gatherers.dia"
   },
+  "/Users/noahmurphy/Developer/Almanac/Sources/Almanac/Icons.swift": {
+    "object": "/Users/noahmurphy/Developer/Almanac/.build/arm64-apple-macosx/release/Almanac.build/Icons.swift.o",
+    "swiftmodule": "/Users/noahmurphy/Developer/Almanac/.build/arm64-apple-macosx/release/Almanac.build/Icons~partial.swiftmodule",
+    "swift-dependencies": "/Users/noahmurphy/Developer/Almanac/.build/arm64-apple-macosx/release/Almanac.build/Icons.swiftdeps",
+    "diagnostics": "/Users/noahmurphy/Developer/Almanac/.build/arm64-apple-macosx/release/Almanac.build/Icons.dia"
+  },
   "/Users/noahmurphy/Developer/Almanac/Sources/Almanac/MailBridge.swift": {
     "object": "/Users/noahmurphy/Developer/Almanac/.build/arm64-apple-macosx/release/Almanac.build/MailBridge.swift.o",
     "swiftmodule": "/Users/noahmurphy/Developer/Almanac/.build/arm64-apple-macosx/release/Almanac.build/MailBridge~partial.swiftmodule",

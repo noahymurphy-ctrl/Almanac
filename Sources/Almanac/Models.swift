@@ -15,6 +15,7 @@ struct Brief: Codable {
     var miles: MilesBlock?
     var inbox: [InboxLine]
     var inboxConnected: Bool
+    var inboxError: String? = nil  // scan failure, surfaced instead of silent
     var pick: DesignPick
 
     var sunrise: String?

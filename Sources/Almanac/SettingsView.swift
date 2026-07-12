@@ -1,9 +1,7 @@
 import ServiceManagement
 import SwiftUI
 
-/// Settings, in the same midnight dress. The only required field is an
-/// email address — delivery rides Mail.app until a Gmail app password
-/// unlocks the full designed edition.
+/// Settings, same ink-on-white monospace system as the panel.
 struct SettingsView: View {
     @Bindable var engine: BriefEngine
     @Environment(\.dismiss) private var dismiss
@@ -15,202 +13,174 @@ struct SettingsView: View {
     @State private var gmail = AlmanacSettings.gmailAddress
     @State private var password = Keychain.loadPassword() ?? ""
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
-    @State private var showUpgrade = false
     @State private var testResult: String?
     @State private var testing = false
 
     var body: some View {
         ScrollView(showsIndicators: false) {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(alignment: .firstTextBaseline) {
-                    Text("settings.")
-                        .font(.system(size: 24, weight: .light, design: .serif))
-                        .foregroundStyle(Midnight.text)
+            VStack(alignment: .leading, spacing: 0) {
+                HStack {
+                    HStack(spacing: 7) {
+                        GlyphView(glyph: .gear, size: 13)
+                        Text("SETTINGS")
+                            .font(Mono.type(11, .bold))
+                            .kerning(2.5)
+                            .foregroundStyle(Mono.ink)
+                    }
                     Spacer()
-                    Button("done") { save(); dismiss() }
-                        .buttonStyle(SandButton())
+                    Button("DONE") { save(); dismiss() }
+                        .buttonStyle(InkButton())
                 }
-                .padding(.bottom, 4)
+                .padding(.bottom, 18)
 
-                // — The one field that matters —
-                card {
-                    whisper("your morning edition")
-                    field("email", text: $email, prompt: "you@anywhere.com")
-                    Text("that's all it needs — the brief goes out through your Mac's Mail app each morning. the first send asks once for permission to use Mail.")
-                        .font(.system(size: 11.5, weight: .light, design: .serif).italic())
-                        .foregroundStyle(Midnight.faint)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, 6)
-                    if let result = testResult {
-                        Text(result.lowercased())
-                            .font(.system(size: 11.5, design: .serif).italic())
-                            .foregroundStyle(result.lowercased().contains("delivered") ? Midnight.sage : Midnight.clay)
-                            .padding(.top, 6)
-                    }
-                    Button(testing ? "sending…" : "send one now") {
-                        save()
-                        testing = true
-                        testResult = nil
-                        Task {
-                            testResult = await engine.sendTest() ?? "delivered — check your inbox."
-                            testing = false
-                        }
-                    }
-                    .buttonStyle(SandButton())
-                    .disabled(testing || email.isEmpty)
-                    .padding(.top, 10)
+                sectionRule("DELIVERY", glyph: .mail)
+                field("your email", text: $email, prompt: "you@anywhere.com")
+                Text("with just an email, the brief rides your mac's mail app as plain text. add the gmail app password below and it arrives as the designed edition instead - plus the inbox scan.")
+                    .font(Mono.type(10))
+                    .foregroundStyle(Mono.faint)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.bottom, 10)
+                row("delivery time") {
+                    DatePicker("", selection: $deliveryTime, displayedComponents: .hourAndMinute)
+                        .labelsHidden()
                 }
-
-                card {
-                    whisper("the day")
-                    row("delivery time") {
-                        DatePicker("", selection: $deliveryTime, displayedComponents: .hourAndMinute)
-                            .labelsHidden()
-                    }
-                    row("city") {
-                        TextField("Biloxi", text: $city)
-                            .textFieldStyle(.plain)
-                            .foregroundStyle(Midnight.text)
-                    }
-                    row("weekly miles") {
-                        HStack {
-                            Slider(value: $goal, in: 5...40, step: 1).tint(Midnight.sand)
-                            Text("\(Int(goal))")
-                                .font(.system(size: 12, design: .serif).monospacedDigit())
-                                .foregroundStyle(Midnight.dim)
-                                .frame(width: 26)
-                        }
-                    }
-                    row("start at login") {
-                        Toggle("", isOn: $launchAtLogin)
-                            .labelsHidden()
-                            .toggleStyle(.switch)
-                            .tint(Midnight.sage)
-                            .onChange(of: launchAtLogin) { _, on in
-                                try? on ? SMAppService.mainApp.register() : SMAppService.mainApp.unregister()
-                            }
+                if let result = testResult {
+                    Text(result.lowercased())
+                        .font(Mono.type(10, .bold))
+                        .foregroundStyle(Mono.ink)
+                        .padding(.vertical, 4)
+                }
+                Button(testing ? "SENDING..." : "SEND ONE NOW") {
+                    save()
+                    testing = true
+                    testResult = nil
+                    Task {
+                        testResult = await engine.sendTest() ?? "delivered - check your inbox."
+                        testing = false
                     }
                 }
+                .buttonStyle(InkButton())
+                .disabled(testing || email.isEmpty)
+                .padding(.top, 6)
+                .padding(.bottom, 18)
 
-                // — Optional upgrade —
-                card {
-                    Button {
-                        withAnimation(.easeOut(duration: 0.25)) { showUpgrade.toggle() }
-                    } label: {
-                        HStack {
-                            whisper("the designed edition — optional")
-                            Spacer()
-                            Image(systemName: showUpgrade ? "chevron.up" : "chevron.down")
-                                .font(.system(size: 9, weight: .light))
-                                .foregroundStyle(Midnight.faint)
-                        }
-                    }
-                    .buttonStyle(.plain)
+                sectionRule("GMAIL - THE DESIGNED EDITION", glyph: .sun)
+                field("gmail address", text: $gmail, prompt: "you@gmail.com")
+                secureField("app password", text: $password, prompt: "16-letter app password")
+                Button("open google app passwords ->") {
+                    NSWorkspace.shared.open(URL(string: "https://myaccount.google.com/apppasswords")!)
+                }
+                .buttonStyle(.plain)
+                .font(Mono.type(10.5))
+                .foregroundStyle(Mono.ink)
+                .underline()
+                .padding(.bottom, 18)
 
-                    if showUpgrade {
-                        Text("with a gmail app password, the email arrives as the full typeset edition — color, rules, drop caps — and mornings can scan your inbox for mail that needs a reply.")
-                            .font(.system(size: 11.5, weight: .light, design: .serif).italic())
-                            .foregroundStyle(Midnight.faint)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .padding(.bottom, 8)
-                        field("gmail address", text: $gmail, prompt: "you@gmail.com")
-                        secureField("app password", text: $password, prompt: "16-letter app password")
-                        Button("open google app passwords") {
-                            NSWorkspace.shared.open(URL(string: "https://myaccount.google.com/apppasswords")!)
-                        }
-                        .buttonStyle(.plain)
-                        .font(.system(size: 11.5, design: .serif))
-                        .foregroundStyle(Midnight.sand)
-                        .underline(color: Midnight.sand.opacity(0.35))
-                        .padding(.top, 8)
+                sectionRule("THE DAY", glyph: .calendar)
+                row("city") {
+                    TextField("Biloxi", text: $city)
+                        .textFieldStyle(.plain)
+                        .font(Mono.type(12))
+                        .foregroundStyle(Mono.ink)
+                }
+                row("weekly miles") {
+                    HStack {
+                        Slider(value: $goal, in: 5...40, step: 1).tint(Mono.ink)
+                        Text("\(Int(goal))")
+                            .font(Mono.type(11, .bold))
+                            .foregroundStyle(Mono.ink)
+                            .frame(width: 26)
                     }
                 }
+                row("start at login") {
+                    Toggle("", isOn: $launchAtLogin)
+                        .labelsHidden()
+                        .toggleStyle(.switch)
+                        .tint(Mono.ink)
+                        .onChange(of: launchAtLogin) { _, on in
+                            try? on ? SMAppService.mainApp.register() : SMAppService.mainApp.unregister()
+                        }
+                }
+                .padding(.bottom, 18)
 
                 HStack {
-                    Text("almanac · midnight edition")
-                        .font(.system(size: 10.5, design: .serif).italic())
-                        .foregroundStyle(Midnight.faint)
+                    Text("almanac - mono edition")
+                        .font(Mono.type(9.5))
+                        .foregroundStyle(Mono.faint)
                     Spacer()
-                    Button("quit almanac") { NSApp.terminate(nil) }
+                    Button("QUIT ALMANAC") { NSApp.terminate(nil) }
                         .buttonStyle(.plain)
-                        .font(.system(size: 11.5, design: .serif))
-                        .foregroundStyle(Midnight.clay)
+                        .font(Mono.type(10, .bold))
+                        .kerning(1)
+                        .foregroundStyle(Mono.ink)
+                        .underline()
                 }
-                .padding(.horizontal, 4)
-                .padding(.top, 4)
             }
-            .padding(20)
+            .padding(22)
         }
         .frame(width: 384, height: 600)
-        .background(Midnight.void)
-        .preferredColorScheme(.dark)
+        .background(Mono.paper)
+        .preferredColorScheme(.light)
         .onDisappear { save() }
     }
 
     // MARK: Pieces
 
-    private func card(@ViewBuilder content: () -> some View) -> some View {
-        VStack(alignment: .leading, spacing: 0) { content() }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(18)
-            .background(Midnight.card)
-            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .strokeBorder(Midnight.cardEdge, lineWidth: 1)
-            )
-    }
-
-    private func whisper(_ text: String) -> some View {
-        Text(text)
-            .font(.system(size: 11, design: .serif))
-            .foregroundStyle(Midnight.faint)
-            .padding(.bottom, 8)
+    private func sectionRule(_ label: String, glyph: Glyph) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Rectangle().fill(Mono.rule).frame(height: 1)
+            HStack(spacing: 7) {
+                GlyphView(glyph: glyph, size: 12)
+                Text(label)
+                    .font(Mono.type(10, .bold))
+                    .kerning(2)
+                    .foregroundStyle(Mono.ink)
+            }
+        }
+        .padding(.bottom, 10)
     }
 
     private func row(_ label: String, @ViewBuilder content: () -> some View) -> some View {
         HStack(spacing: 12) {
             Text(label)
-                .font(.system(size: 13, weight: .light, design: .serif))
-                .foregroundStyle(Midnight.dim)
-                .frame(width: 108, alignment: .leading)
+                .font(Mono.type(11))
+                .foregroundStyle(Mono.dim)
+                .frame(width: 110, alignment: .leading)
             content()
         }
         .padding(.vertical, 5)
     }
 
     private func field(_ label: String, text: Binding<String>, prompt: String) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
-            Text(label)
-                .font(.system(size: 11, weight: .light, design: .serif))
-                .foregroundStyle(Midnight.dim)
+        labeledWell(label) {
             TextField(prompt, text: text)
                 .textFieldStyle(.plain)
-                .font(.system(size: 14, design: .serif))
-                .foregroundStyle(Midnight.text)
-                .padding(.vertical, 7)
-                .padding(.horizontal, 10)
-                .background(RoundedRectangle(cornerRadius: 8).fill(Midnight.void))
-                .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Midnight.cardEdge, lineWidth: 1))
+                .font(Mono.type(12))
+                .foregroundStyle(Mono.ink)
         }
-        .padding(.bottom, 6)
     }
 
     private func secureField(_ label: String, text: Binding<String>, prompt: String) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
-            Text(label)
-                .font(.system(size: 11, weight: .light, design: .serif))
-                .foregroundStyle(Midnight.dim)
+        labeledWell(label) {
             SecureField(prompt, text: text)
                 .textFieldStyle(.plain)
-                .font(.system(size: 14, design: .serif))
-                .foregroundStyle(Midnight.text)
-                .padding(.vertical, 7)
-                .padding(.horizontal, 10)
-                .background(RoundedRectangle(cornerRadius: 8).fill(Midnight.void))
-                .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Midnight.cardEdge, lineWidth: 1))
+                .font(Mono.type(12))
+                .foregroundStyle(Mono.ink)
         }
-        .padding(.bottom, 6)
+    }
+
+    private func labeledWell(_ label: String, @ViewBuilder content: () -> some View) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(label)
+                .font(Mono.type(10))
+                .foregroundStyle(Mono.dim)
+            content()
+                .padding(.vertical, 7)
+                .padding(.horizontal, 9)
+                .background(Rectangle().fill(Mono.wash))
+                .overlay(Rectangle().strokeBorder(Mono.rule, lineWidth: 1))
+        }
+        .padding(.bottom, 8)
     }
 
     private func save() {
