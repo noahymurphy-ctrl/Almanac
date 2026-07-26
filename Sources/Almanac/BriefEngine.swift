@@ -90,11 +90,13 @@ final class BriefEngine {
 
         async let weatherTask = WeatherGatherer.fetch(lat: lat, lon: lon)
         async let inboxTask = MailBridge.scanInbox()
+        async let headlinesTask = NewsGatherer.topHeadlines()
         let events = DayGatherer.shared.todayEvents()
         let tasks = await DayGatherer.shared.dueTasks()
         var miles = StravaGatherer.weekMiles(goal: goal)
         let weather = await weatherTask
         let (inbox, inboxError) = await inboxTask
+        let news = await NewsAI.summarize(headlines: headlinesTask)
 
         let (lead, milesNote) = Composer.compose(
             events: events, tasks: tasks, weather: weather.block,
@@ -114,6 +116,7 @@ final class BriefEngine {
             inbox: inbox,
             inboxConnected: MailBridge.credentials != nil,
             inboxError: inboxError,
+            news: news,
             pick: DesignShelf.pick(),
             sunrise: weather.sunrise,
             sunset: weather.sunset,

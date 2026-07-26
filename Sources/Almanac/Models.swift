@@ -16,6 +16,7 @@ struct Brief: Codable {
     var inbox: [InboxLine]
     var inboxConnected: Bool
     var inboxError: String? = nil  // scan failure, surfaced instead of silent
+    var news: NewsBlock? = nil
     var pick: DesignPick
 
     var sunrise: String?
@@ -64,6 +65,12 @@ struct InboxLine: Codable, Identifiable {
     var fromEmail: String
     var subject: String
     var ageLabel: String           // "2h", "yesterday"
+}
+
+struct NewsBlock: Codable {
+    var summary: String            // on-device model's take, or the fallback headline list
+    var headlines: [String]        // raw top headlines, grounding for the summary
+    var onDevice: Bool             // true when Apple Intelligence actually wrote `summary`
 }
 
 struct DesignPick: Codable {
@@ -118,6 +125,24 @@ struct AlmanacSettings {
     static var firstDayKey: String? {
         get { d.string(forKey: "almanac.firstDay") }
         set { d.set(newValue, forKey: "almanac.firstDay") }
+    }
+
+    /// ScrollClick: haptic tap on every scroll detent. Opt-in, off by default.
+    static var scrollClickEnabled: Bool {
+        get { d.bool(forKey: "almanac.scrollClick.enabled") }
+        set { d.set(newValue, forKey: "almanac.scrollClick.enabled") }
+    }
+    static var scrollClickPattern: HapticPattern {
+        get { HapticPattern(rawValue: d.string(forKey: "almanac.scrollClick.pattern") ?? "") ?? .generic }
+        set { d.set(newValue.rawValue, forKey: "almanac.scrollClick.pattern") }
+    }
+    static var scrollClickIntensity: Int {
+        get {
+            d.object(forKey: "almanac.scrollClick.intensity") != nil
+                ? HapticIntensity.clamp(d.integer(forKey: "almanac.scrollClick.intensity"))
+                : HapticIntensity.default
+        }
+        set { d.set(HapticIntensity.clamp(newValue), forKey: "almanac.scrollClick.intensity") }
     }
 
     static func dateKey(_ date: Date = Date()) -> String {

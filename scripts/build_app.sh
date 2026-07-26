@@ -25,7 +25,8 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
     <key>CFBundleShortVersionString</key><string>1.0</string>
     <key>CFBundleVersion</key><string>1</string>
     <key>CFBundleIconFile</key><string>AppIcon</string>
-    <key>LSMinimumSystemVersion</key><string>14.0</string>
+    <key>LSMinimumSystemVersion</key><string>15.0</string>
+    <key>ATSApplicationFontsPath</key><string>Fonts</string>
     <key>LSUIElement</key><true/>
     <key>NSHighResolutionCapable</key><true/>
     <key>NSCalendarsFullAccessUsageDescription</key>
@@ -47,6 +48,12 @@ if [ ! -f "Resources/AppIcon.icns" ]; then
     iconutil -c icns "$ICONSET" -o Resources/AppIcon.icns
 fi
 cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
+
+# Carbide fonts (Barlow Condensed / IBM Plex Mono)
+if [ -d "Resources/Fonts" ]; then
+    mkdir -p "$APP/Contents/Resources/Fonts"
+    cp Resources/Fonts/*.ttf "$APP/Contents/Resources/Fonts/"
+fi
 
 # Prefer a stable Apple Development identity so TCC grants survive rebuilds.
 IDENTITY=$(security find-identity -v -p codesigning 2>/dev/null | awk -F'"' '/Apple Development/{print $2; exit}')

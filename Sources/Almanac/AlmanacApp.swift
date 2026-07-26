@@ -19,12 +19,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var panel: BriefPanel!
     private var engine: BriefEngine!
 
+    private let hapticEngine = HapticEngine()
+    private lazy var scrollClickController = ScrollClickController(hapticPerformer: hapticEngine)
+    private lazy var scrollMonitor = ScrollMonitor { [weak self] delta, timestamp in
+        self?.scrollClickController.handleScrollDelta(delta, at: timestamp)
+    }
+
     private let panelSize = NSSize(width: 384, height: 620)
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
+        Theme.registerFonts()
 
         engine = BriefEngine()
+        // Global monitor starts unconditionally; ScrollClickController itself
+        // gates on AlmanacSettings.scrollClickEnabled, so this is a no-op
+        // until the user turns it on in Settings.
+        scrollMonitor.start()
 
         panel = BriefPanel(
             contentRect: NSRect(origin: .zero, size: panelSize),
@@ -44,7 +55,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                 .overlay(
                     RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .strokeBorder(Color.white.opacity(0.10), lineWidth: 1)
+                        .strokeBorder(Theme.chalk.opacity(0.11), lineWidth: 1)
                 )
         )
 
